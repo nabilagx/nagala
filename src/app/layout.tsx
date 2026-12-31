@@ -6,6 +6,10 @@ export const metadata: Metadata = {
   title: { default: "NAGALA Education", template: "%s | NAGALA Education" },
   description: "Belajar lebih terarah bersama NAGALA Education. Latihan, evaluasi, dan tumbuh bersama.",
   applicationName: "NAGALA Education",
+  icons: {
+    icon: [{ url: "https://imgur.com/y9vt6v8.png", type: "image/png" }],
+    apple: [{ url: "https://imgur.com/y9vt6v8.png", type: "image/png" }],
+  },
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, statusBarStyle: "default", title: "NAGALA" },
 };
