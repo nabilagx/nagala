@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ArrowRight, ClipboardList, Package, Settings2, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { isAdminEmail } from "@/lib/auth/roles";
 
@@ -11,15 +12,10 @@ export default async function AdminDashboard() {
   if (!user) redirect("/login?next=/admin");
   if (!isAdminEmail(user.email)) redirect("/dashboard");
 
-  return (
-    <main className="site-shell" style={{ minHeight: "100vh", paddingTop: 48 }}>
-      <Link href="/" className="brand"><img className="brand-logo" src="https://imgur.com/y9vt6v8.png" alt="NAGALA" /><span className="brand-name">NAGALA<span>.</span><small>ADMIN</small></span></Link>
-      <section className="app-panel">
-        <div className="eyebrow">ADMIN SPACE</div>
-        <h1>Selamat datang, Admin.</h1>
-        <p className="app-meta">Akun terverifikasi: {user.email}. Fondasi dashboard admin NAGALA sudah siap dikembangkan.</p>
-        <form className="signout-form" action="/auth/sign-out" method="post"><button className="button" type="submit">Keluar</button></form>
-      </section>
-    </main>
-  );
+  return <main className="site-shell admin-shell">
+    <header className="admin-topbar"><Link href="/" className="brand"><img className="brand-logo" src="https://imgur.com/y9vt6v8.png" alt="NAGALA" /><span className="brand-name">NAGALA<span>.</span><small>ADMIN</small></span></Link><div className="admin-user"><span className="admin-avatar">A</span><span><strong>Administrator</strong><small>{user.email}</small></span><form action="/auth/sign-out" method="post"><button className="admin-logout" type="submit">Keluar</button></form></div></header>
+    <section className="admin-home-heading"><div className="eyebrow">ADMINISTRATION SPACE</div><h1>Selamat datang, Admin.</h1><p>Kelola pengalaman belajar dan produk digital NAGALA dari satu tempat.</p></section>
+    <div className="admin-demo-alert"><strong>PRATINJAU DASHBOARD</strong><span>Beberapa modul masih berupa demo. Perubahan katalog belum disimpan ke database.</span></div>
+    <section className="admin-home-grid"><Link href="/admin/catalog" className="admin-home-card"><span className="admin-home-icon"><Package size={22} /></span><span className="eyebrow">PRODUK</span><h2>Manajemen katalog</h2><p>Tambah produk, ubah harga demo, atur kategori, dan aktif/nonaktifkan produk.</p><strong>Buka katalog <ArrowRight size={16} /></strong></Link><article className="admin-home-card muted"><span className="admin-home-icon"><ClipboardList size={22} /></span><span className="eyebrow">TRANSAKSI</span><h2>Pesanan</h2><p>Review pembayaran, proses pesanan, dan pantau status pemenuhan.</p><span className="coming-soon">SEGERA HADIR</span></article><article className="admin-home-card muted"><span className="admin-home-icon"><Users size={22} /></span><span className="eyebrow">PELANGGAN</span><h2>Data pelanggan</h2><p>Kelola profil, riwayat pembelian, dan akses pelanggan.</p><span className="coming-soon">SEGERA HADIR</span></article><article className="admin-home-card muted"><span className="admin-home-icon"><Settings2 size={22} /></span><span className="eyebrow">PENGATURAN</span><h2>Pengaturan toko</h2><p>Atur informasi toko, kontak WhatsApp, dan preferensi layanan.</p><span className="coming-soon">SEGERA HADIR</span></article></section>
+  </main>;
 }
