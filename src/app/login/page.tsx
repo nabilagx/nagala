@@ -1,16 +1,18 @@
 import Link from "next/link";
 import { ArrowLeft, LockKeyhole } from "lucide-react";
+import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 
 export default function LoginPage() {
   return (
     <main className="site-shell" style={{ minHeight: "100vh", paddingTop: 48 }}>
       <Link href="/" className="text-link"><ArrowLeft size={16} /> Kembali ke beranda</Link>
-      <section style={{ maxWidth: 460, margin: "90px auto", padding: 36, border: "1px solid var(--line)", borderRadius: 12, background: "var(--surface)", textAlign: "center" }}>
+      <section className="auth-panel">
         <div className="feature-icon" style={{ margin: "0 auto 22px" }}><LockKeyhole size={23} /></div>
         <div className="eyebrow" style={{ justifyContent: "center" }}>AKUN NAGALA</div>
-        <h1 style={{ font: "38px Georgia,serif", margin: "16px 0" }}>Selamat datang.</h1>
-        <p className="hero-description" style={{ margin: "0 auto 22px" }}>Login Google akan diaktifkan setelah konfigurasi OAuth Supabase selesai.</p>
-        <span style={{ color: "var(--muted)", fontSize: 12 }}>Autentikasi belum diaktifkan pada tahap fondasi.</span>
+        <h1>Selamat datang.</h1>
+        <p className="hero-description">Masuk dengan akun Google untuk melanjutkan perjalanan belajarmu bersama NAGALA.</p>
+        <GoogleSignInButton />
+        <p className="app-meta" style={{ marginTop: 22, fontSize: 11 }}>Dengan masuk, kamu menyetujui penggunaan akun untuk mengakses layanan NAGALA Education.</p>
       </section>
     </main>
   );
