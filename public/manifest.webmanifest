@@ -1,0 +1,13 @@
+{
+  "id": "/",
+  "name": "NAGALA Education",
+  "short_name": "NAGALA",
+  "description": "Ruang belajar NAGALA Education",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "lang": "id",
+  "icons": []
+}
