@@ -20,7 +20,7 @@ export default function HomePage() {
     <main className="site-shell">
       <header className="topbar">
         <Link href="/" className="brand" aria-label="NAGALA Education beranda">
-          <span className="brand-mark">N</span>
+          <img className="brand-logo" src="https://imgur.com/y9vt6v8.png" alt="Logo NAGALA Education" />
           <span className="brand-name">NAGALA<span>.</span><small>EDUCATION</small></span>
         </Link>
         <nav className="topnav" aria-label="Navigasi utama">
@@ -51,7 +51,7 @@ export default function HomePage() {
         <div className="hero-art" aria-label="Ilustrasi perjalanan belajar">
           <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
           <div className="art-card card-main">
-            <div className="card-topline"><span className="mini-mark">N</span><span>LEARNING SPACE</span><span className="live-dot" /></div>
+            <div className="card-topline"><img className="mini-mark-image" src="https://imgur.com/y9vt6v8.png" alt="" /><span>LEARNING SPACE</span><span className="live-dot" /></div>
             <div className="art-heading">Your next<br /><strong>step starts here.</strong></div>
             <div className="progress-label"><span>YOUR LEARNING JOURNEY</span><strong>01 / 03</strong></div>
             <div className="progress-track"><span /></div>
@@ -87,7 +87,7 @@ export default function HomePage() {
       </section>
 
       <footer className="footer">
-        <Link href="/" className="brand footer-brand"><span className="brand-mark">N</span><span className="brand-name">NAGALA<span>.</span><small>EDUCATION</small></span></Link>
+        <Link href="/" className="brand footer-brand"><img className="brand-logo" src="https://imgur.com/y9vt6v8.png" alt="Logo NAGALA Education" /><span className="brand-name">NAGALA<span>.</span><small>EDUCATION</small></span></Link>
         <p>Belajar bersama, bertumbuh bersama.</p><span>© {new Date().getFullYear()} NAGALA Education</span>
       </footer>
     </main>
