@@ -16,7 +16,7 @@ export default async function StudentDashboard() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: recentOrders } = await supabase.from("orders").select("id,order_code,customer_name,amount,subtotal_amount,discount_amount,voucher_code,status,created_at,order_items(id,product_name,category,quantity,unit_price,delivery_status)").order("created_at", { ascending: false });
+  const { data: recentOrders } = await supabase.from("orders").select("id,order_code,customer_name,amount,subtotal_amount,discount_amount,voucher_code,status,created_at,order_items(id,product_name,category,delivery_type,quantity,unit_price,delivery_status)").order("created_at", { ascending: false });
   const displayName = user.user_metadata.full_name ?? user.user_metadata.name ?? "Teman NAGALA";
   const firstName = displayName.trim().split(/\s+/)[0] || "Teman";
   const initial = firstName.charAt(0).toUpperCase();
@@ -123,13 +123,21 @@ export default async function StudentDashboard() {
         <StudentAccessCards />
 
         <section id="pesanan" className={orderStyles.ordersSection}>
-          <div className={orderStyles.heading}><div><span>PEMBELIANMU</span><h2>Riwayat pesanan</h2><p>Pantau pembayaran dan pengiriman setiap produk.</p></div><span className={orderStyles.orderCount}>{(recentOrders ?? []).length} pesanan</span></div>
-          {!recentOrders?.length ? <div className={orderStyles.empty}>Belum ada pesanan. Produk yang kamu checkout akan muncul di sini.</div> : <div className={orderStyles.list}>{recentOrders.map((order:any)=><article className={orderStyles.order} key={order.id}>
-            <div className={orderStyles.orderTop}><strong>Pesanan NAGALA</strong><span>{new Date(order.created_at).toLocaleDateString("id-ID",{dateStyle:"medium"})}</span></div>
-            <div className={orderStyles.orderMeta}><code>{order.order_code}</code><strong>{new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(order.amount)}</strong></div>
-            <div className={orderStyles.items}>{(order.order_items ?? []).map((item:any)=><div className={orderStyles.item} key={item.id}><div><strong>{item.product_name}</strong><small>{item.category} · {item.quantity} item</small></div><span className={orderStyles.delivery}>{item.delivery_status==="PDF_SENT" ? "PDF telah dikirim via WhatsApp oleh admin" : item.delivery_status==="ACCESS_CODE_SENT" ? "Kode akses telah dikirim via WhatsApp oleh admin" : item.delivery_status==="ACCESS_ACTIVE" ? "Akses website aktif" : item.delivery_status==="REDEEMED" ? "Kode berhasil diredeem" : item.delivery_status==="COMPLETED" ? "Produk selesai dipenuhi" : "Menunggu verifikasi dan pengiriman"}</span></div>)}</div>
-            <div className={orderStyles.orderActions}><span className={orderStyles.payment}>Status pembayaran: {({WAITING_PAYMENT:"Menunggu pembayaran",PAYMENT_REVIEW:"Sedang diverifikasi",PAID:"Lunas",PROCESSING:"Diproses",COMPLETED:"Selesai",CANCELLED:"Dibatalkan",PENDING_CONFIRMATION:"Menunggu konfirmasi"} as Record<string,string>)[order.status] ?? order.status}</span><StudentInvoiceDownload order={{...order,customer_name:order.customer_name??displayName,order_items:order.order_items??[]}}/></div>
-          </article>)}</div>}
+          <div className={orderStyles.heading}><div><span>PEMBELIANMU</span><h2>Riwayat pesanan</h2><p>Semua status pesanan dan pengiriman yang diperbarui oleh admin.</p></div><span className={orderStyles.orderCount}>{(recentOrders ?? []).length} pesanan</span></div>
+          {!recentOrders?.length ? <div className={orderStyles.empty}>Belum ada pesanan. Produk yang kamu checkout akan muncul di sini.</div> : <div className={orderStyles.historyGroups}>
+            {([{key:"WEBSITE",title:"UTBK & TRYOUT",subtitle:"Akses website dan kode redeem",items:(recentOrders??[]).flatMap((order:any)=> (order.order_items??[]).filter((item:any)=>item.delivery_type!=="PDF").map((item:any)=>({order,item})) )},{key:"PDF",title:"LATIHAN PDF",subtitle:"File latihan yang dikirim admin melalui WhatsApp",items:(recentOrders??[]).flatMap((order:any)=> (order.order_items??[]).filter((item:any)=>item.delivery_type==="PDF").map((item:any)=>({order,item})))}] as const).map(group=><section className={orderStyles.historyGroup} key={group.key}>
+              <div className={orderStyles.groupHeading}><div><h3>{group.title}</h3><p>{group.subtitle}</p></div><span>{group.items.length} produk</span></div>
+              {group.items.length===0?<div className={orderStyles.emptyGroup}>Belum ada pembelian pada kategori ini.</div>:<div className={orderStyles.historyGrid}>{group.items.map(({order,item}:any)=><article className={orderStyles.order} key={item.id}>
+                <div className={orderStyles.orderTop}><strong>{item.product_name}</strong><span>{new Date(order.created_at).toLocaleDateString("id-ID",{dateStyle:"medium"})}</span></div>
+                <div className={orderStyles.orderMeta}><code>{order.order_code}</code><strong>{new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(item.unit_price*item.quantity)}</strong></div>
+                <div className={orderStyles.statusStack}>
+                  <div className={orderStyles.statusLine}><span>Status pembayaran</span><b data-status={order.status}>{({WAITING_PAYMENT:"Menunggu pembayaran",PAYMENT_REVIEW:"Sedang diverifikasi",PAID:"Lunas",PROCESSING:"Diproses",COMPLETED:"Selesai",CANCELLED:"Dibatalkan",PENDING_CONFIRMATION:"Menunggu konfirmasi"} as Record<string,string>)[order.status]??order.status}</b></div>
+                  <div className={orderStyles.statusLine}><span>Status produk</span><b data-status={item.delivery_status}>{item.delivery_status==="PDF_SENT"?"PDF telah dikirim via WhatsApp":item.delivery_status==="ACCESS_CODE_SENT"?"Kode redeem dikirim via WhatsApp":item.delivery_status==="ACCESS_ACTIVE"?"Akses website aktif":item.delivery_status==="REDEEMED"?"Kode berhasil diredeem":item.delivery_status==="COMPLETED"?"Selesai":"Belum diverifikasi admin"}</b></div>
+                </div>
+                <div className={orderStyles.orderActions}><span className={orderStyles.payment}>{item.category} · {item.quantity} item</span><StudentInvoiceDownload order={{...order,customer_name:order.customer_name??displayName,order_items:[item]}}/></div>
+              </article>)}</div>}
+            </section>)}
+          </div>}
         </section>
 
         <div className="student-encouragement"><Sparkles size={17} /><p><strong>Ingat, progres bukan perlombaan.</strong> Konsisten belajar dan berani mencoba adalah pencapaian yang layak dirayakan.</p></div>
