@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, ClipboardList, Package, Settings2, Users } from "lucide-react";
+import { ArrowRight, ClipboardList, Package, Settings2, Users, CreditCard, ChartNoAxesCombined } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { isAdminEmail } from "@/lib/auth/roles";
 
@@ -12,10 +12,29 @@ export default async function AdminDashboard() {
   if (!user) redirect("/login?next=/admin");
   if (!isAdminEmail(user.email)) redirect("/dashboard");
 
-  return <main className="site-shell admin-shell">
-    <header className="admin-topbar"><Link href="/" className="brand"><img className="brand-logo" src="https://imgur.com/y9vt6v8.png" alt="NAGALA" /><span className="brand-name">NAGALA<span>.</span><small>ADMIN</small></span></Link><div className="admin-user"><span className="admin-avatar">A</span><span><strong>Administrator</strong><small>{user.email}</small></span><form action="/auth/sign-out" method="post"><button className="admin-logout" type="submit">Keluar</button></form></div></header>
-    <section className="admin-home-heading"><div className="eyebrow">ADMINISTRATION SPACE</div><h1>Selamat datang, Admin.</h1><p>Kelola pengalaman belajar dan produk digital NAGALA dari satu tempat.</p></section>
-    <div className="admin-demo-alert"><strong>OPERASIONAL TOKO</strong><span>Produk tersimpan di database. Pembayaran, pengiriman PDF, dan aktivasi akses diverifikasi admin secara manual.</span></div>
-    <section className="admin-home-grid"><Link href="/admin/catalog" className="admin-home-card"><span className="admin-home-icon"><Package size={22} /></span><span className="eyebrow">PRODUK</span><h2>Manajemen katalog</h2><p>Tambah produk, ubah harga demo, atur kategori, dan aktif/nonaktifkan produk.</p><strong>Buka katalog <ArrowRight size={16} /></strong></Link><Link href="/admin/orders" className="admin-home-card"><span className="admin-home-icon"><ClipboardList size={22} /></span><span className="eyebrow">TRANSAKSI</span><h2>Pesanan</h2><p>Review pembayaran, hubungi pelanggan, dan perbarui status pemenuhan.</p><strong>Buka pesanan <ArrowRight size={16} /></strong></Link><article className="admin-home-card muted"><span className="admin-home-icon"><Users size={22} /></span><span className="eyebrow">PELANGGAN</span><h2>Data pelanggan</h2><p>Kelola profil, riwayat pembelian, dan akses pelanggan.</p><span className="coming-soon">SEGERA HADIR</span></article><Link href="/admin/payment-methods" className="admin-home-card"><span className="admin-home-icon"><Settings2 size={22} /></span><span className="eyebrow">PEMBAYARAN</span><h2>Metode pembayaran</h2><p>Atur DANA, GoPay, ShopeePay, rekening bank, dan informasi tujuan transfer.</p><strong>Atur pembayaran <ArrowRight size={16} /></strong></Link></section>
+  const [products, orders, payments] = await Promise.all([
+    supabase.from("catalog_products").select("id", { count: "exact", head: true }),
+    supabase.from("orders").select("id", { count: "exact", head: true }),
+    supabase.from("payment_methods").select("id", { count: "exact", head: true }),
+  ]);
+
+  return <main className="site-shell admin-shell admin-dashboard">
+    <header className="admin-topbar"><Link href="/" className="brand"><img className="brand-logo" src="https://imgur.com/y9vt6v8.png" alt="NAGALA" /><span className="brand-name">NAGALA<span>.</span><small>ADMIN</small></span></Link><div className="admin-user"><span className="admin-avatar">{user.email?.slice(0,1).toUpperCase() ?? "A"}</span><span><strong>Administrator</strong><small>{user.email}</small></span><form action="/auth/sign-out" method="post"><button className="admin-logout" type="submit">Keluar</button></form></div></header>
+    <section className="admin-welcome">
+      <div><div className="eyebrow">NAGALA CONTROL CENTER</div><h1>Dashboard admin</h1><p>Ringkasan operasional dan akses cepat untuk mengelola NAGALA Education.</p></div>
+      <div className="admin-welcome-mark"><ChartNoAxesCombined size={34}/></div>
+    </section>
+    <section className="admin-stats-grid admin-dashboard-stats">
+      <article className="admin-stat"><span><Package size={18}/> Total produk</span><strong>{products.count ?? 0}</strong><small>Produk katalog tersimpan</small></article>
+      <article className="admin-stat"><span><ClipboardList size={18}/> Total pesanan</span><strong>{orders.count ?? 0}</strong><small>Transaksi pelanggan</small></article>
+      <article className="admin-stat"><span><CreditCard size={18}/> Metode pembayaran</span><strong>{payments.count ?? 0}</strong><small>Metode yang terdaftar</small></article>
+    </section>
+    <div className="admin-section-title"><div><h2>Kelola operasional</h2><p>Pilih area yang ingin kamu kelola.</p></div></div>
+    <section className="admin-home-grid admin-dashboard-grid">
+      <Link href="/admin/catalog" className="admin-home-card"><span className="admin-home-icon"><Package size={22} /></span><span className="eyebrow">PRODUK</span><h2>Manajemen katalog</h2><p>Tambah produk, ubah harga, atur kategori, dan kelola status publikasi.</p><strong>Buka katalog <ArrowRight size={16} /></strong></Link>
+      <Link href="/admin/orders" className="admin-home-card"><span className="admin-home-icon"><ClipboardList size={22} /></span><span className="eyebrow">TRANSAKSI</span><h2>Pesanan</h2><p>Periksa pesanan, verifikasi pembayaran, hubungi pelanggan, dan perbarui pemenuhan.</p><strong>Buka pesanan <ArrowRight size={16} /></strong></Link>
+      <Link href="/admin/payment-methods" className="admin-home-card"><span className="admin-home-icon"><Settings2 size={22} /></span><span className="eyebrow">PEMBAYARAN</span><h2>Metode pembayaran</h2><p>Atur DANA, GoPay, ShopeePay, QRIS, rekening bank, dan informasi tujuan transfer.</p><strong>Atur pembayaran <ArrowRight size={16} /></strong></Link>
+      <article className="admin-home-card muted"><span className="admin-home-icon"><Users size={22} /></span><span className="eyebrow">PELANGGAN</span><h2>Data pelanggan</h2><p>Kelola profil, riwayat pembelian, dan akses pelanggan.</p><span className="coming-soon">SEGERA HADIR</span></article>
+    </section>
   </main>;
 }
