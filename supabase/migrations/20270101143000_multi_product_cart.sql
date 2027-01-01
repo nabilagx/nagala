@@ -83,3 +83,15 @@ create trigger recalculate_order_total_after_item_change
 after insert or update or delete on public.order_items
 for each row execute function private.recalculate_order_total();
 create index if not exists order_items_order_id_idx on public.order_items(order_id);
+
+create sequence if not exists private.order_code_seq;
+grant usage, select on sequence private.order_code_seq to authenticated;
+alter table public.orders add column if not exists order_code text;
+update public.orders
+set order_code = 'NG-' || to_char(created_at, 'YYYY') || '-' || lpad(nextval('private.order_code_seq')::text, 6, '0')
+where order_code is null;
+alter table public.orders alter column order_code set default (
+  'NG-' || to_char(now(), 'YYYY') || '-' || lpad(nextval('private.order_code_seq')::text, 6, '0')
+);
+alter table public.orders alter column order_code set not null;
+create unique index if not exists orders_order_code_uidx on public.orders(order_code);
