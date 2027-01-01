@@ -55,7 +55,7 @@ export function CustomerCatalog() {
               <div className="product-badges">{product.featured && <span className="product-featured">{product.badge}</span>}<span className="product-type">{product.category}</span></div>
               <h2>{product.name}</h2><p>{product.description}</p>
               <div className="product-access"><Clock3 size={14} />{product.access}</div>
-              <div className="product-card-bottom"><div><small>Harga demo</small><strong>{rupiah(product.price)}</strong></div><Link href="/login?next=/dashboard" className="product-buy">Pilih produk <ArrowRight size={15} /></Link></div>
+              <div className="product-card-bottom"><div><small>Harga demo</small><strong>{rupiah(product.price)}</strong></div><Link href="/login?next=%2Fcatalog" className="product-buy">Pilih produk <ArrowRight size={15} /></Link></div>
             </div>
           </article>;
         })}
