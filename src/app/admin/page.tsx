@@ -12,10 +12,11 @@ export default async function AdminDashboard() {
   if (!user) redirect("/login?next=/admin");
   if (!isAdminEmail(user.email)) redirect("/dashboard");
 
-  const [products, orders, payments] = await Promise.all([
+  const [products, orders, payments, customers] = await Promise.all([
     supabase.from("catalog_products").select("id", { count: "exact", head: true }),
     supabase.from("orders").select("id", { count: "exact", head: true }),
     supabase.from("payment_methods").select("id", { count: "exact", head: true }),
+    supabase.from("profiles").select("id", { count: "exact", head: true }),
   ]);
 
   return <main className="site-shell admin-shell admin-dashboard">
@@ -28,13 +29,14 @@ export default async function AdminDashboard() {
       <article className="admin-stat"><span><Package size={18}/> Total produk</span><strong>{products.count ?? 0}</strong><small>Produk katalog tersimpan</small></article>
       <article className="admin-stat"><span><ClipboardList size={18}/> Total pesanan</span><strong>{orders.count ?? 0}</strong><small>Transaksi pelanggan</small></article>
       <article className="admin-stat"><span><CreditCard size={18}/> Metode pembayaran</span><strong>{payments.count ?? 0}</strong><small>Metode yang terdaftar</small></article>
+      <article className="admin-stat"><span><Users size={18}/> Pelanggan</span><strong>{customers.count ?? 0}</strong><small>Akun terdaftar</small></article>
     </section>
     <div className="admin-section-title"><div><h2>Kelola operasional</h2><p>Pilih area yang ingin kamu kelola.</p></div></div>
     <section className="admin-home-grid admin-dashboard-grid">
       <Link href="/admin/catalog" className="admin-home-card"><span className="admin-home-icon"><Package size={22} /></span><span className="eyebrow">PRODUK</span><h2>Manajemen katalog</h2><p>Tambah produk, ubah harga, atur kategori, dan kelola status publikasi.</p><strong>Buka katalog <ArrowRight size={16} /></strong></Link>
       <Link href="/admin/orders" className="admin-home-card"><span className="admin-home-icon"><ClipboardList size={22} /></span><span className="eyebrow">TRANSAKSI</span><h2>Pesanan</h2><p>Periksa pesanan, verifikasi pembayaran, hubungi pelanggan, dan perbarui pemenuhan.</p><strong>Buka pesanan <ArrowRight size={16} /></strong></Link>
       <Link href="/admin/payment-methods" className="admin-home-card"><span className="admin-home-icon"><Settings2 size={22} /></span><span className="eyebrow">PEMBAYARAN</span><h2>Metode pembayaran</h2><p>Atur DANA, GoPay, ShopeePay, QRIS, rekening bank, dan informasi tujuan transfer.</p><strong>Atur pembayaran <ArrowRight size={16} /></strong></Link>
-      <article className="admin-home-card muted"><span className="admin-home-icon"><Users size={22} /></span><span className="eyebrow">PELANGGAN</span><h2>Data pelanggan</h2><p>Kelola profil, riwayat pembelian, dan akses pelanggan.</p><span className="coming-soon">SEGERA HADIR</span></article>
+      <Link href="/admin/customers" className="admin-home-card"><span className="admin-home-icon"><Users size={22} /></span><span className="eyebrow">PELANGGAN</span><h2>Data pelanggan</h2><p>Lihat daftar akun, riwayat pesanan, dan ringkasan pembelian pelanggan.</p><strong>Buka pelanggan <ArrowRight size={16} /></strong></Link>
     </section>
   </main>;
 }
