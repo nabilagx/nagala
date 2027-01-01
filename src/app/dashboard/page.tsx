@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import orderStyles from "./orders.module.css";
+import { StudentAccessCards } from "@/components/catalog/student-access-cards";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,7 @@ export default async function StudentDashboard() {
         </Link>
         <nav className="catalog-nav" aria-label="Navigasi siswa">
           <Link href="/catalog">Katalog belajar</Link>
+          <Link href="/redeem">Redeem kode</Link>
           <Link href="/dashboard" className="student-nav-active">Dashboard</Link>
           <form action="/auth/sign-out" method="post"><button className="admin-logout" type="submit">Keluar</button></form>
         </nav>
@@ -117,12 +119,14 @@ export default async function StudentDashboard() {
           </section>
         </div>
 
+        <StudentAccessCards />
+
         <section id="pesanan" className={orderStyles.ordersSection}>
           <div className={orderStyles.heading}><div><span>PEMBELIANMU</span><h2>Riwayat pesanan</h2><p>Pantau pembayaran dan pengiriman setiap produk.</p></div><span className={orderStyles.orderCount}>{(recentOrders ?? []).length} pesanan</span></div>
           {!recentOrders?.length ? <div className={orderStyles.empty}>Belum ada pesanan. Produk yang kamu checkout akan muncul di sini.</div> : <div className={orderStyles.list}>{recentOrders.map((order:any)=><article className={orderStyles.order} key={order.id}>
             <div className={orderStyles.orderTop}><strong>Pesanan NAGALA</strong><span>{new Date(order.created_at).toLocaleDateString("id-ID",{dateStyle:"medium"})}</span></div>
             <div className={orderStyles.orderMeta}><code>{order.order_code}</code><strong>{new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(order.amount)}</strong></div>
-            <div className={orderStyles.items}>{(order.order_items ?? []).map((item:any)=><div className={orderStyles.item} key={item.id}><div><strong>{item.product_name}</strong><small>{item.category} · {item.quantity} item</small></div><span className={orderStyles.delivery}>{item.delivery_status==="PDF_SENT" ? "PDF telah dikirim via WhatsApp oleh admin" : item.delivery_status==="ACCESS_ACTIVE" ? "Akses website aktif" : item.delivery_status==="COMPLETED" ? "Produk selesai dipenuhi" : "Menunggu pengiriman"}</span></div>)}</div>
+            <div className={orderStyles.items}>{(order.order_items ?? []).map((item:any)=><div className={orderStyles.item} key={item.id}><div><strong>{item.product_name}</strong><small>{item.category} · {item.quantity} item</small></div><span className={orderStyles.delivery}>{item.delivery_status==="PDF_SENT" ? "PDF telah dikirim via WhatsApp oleh admin" : item.delivery_status==="ACCESS_CODE_SENT" ? "Kode akses telah dikirim via WhatsApp oleh admin" : item.delivery_status==="ACCESS_ACTIVE" ? "Akses website aktif" : item.delivery_status==="REDEEMED" ? "Kode berhasil diredeem" : item.delivery_status==="COMPLETED" ? "Produk selesai dipenuhi" : "Menunggu verifikasi dan pengiriman"}</span></div>)}</div>
             <span className={orderStyles.payment}>Status pembayaran: {({WAITING_PAYMENT:"Menunggu pembayaran",PAYMENT_REVIEW:"Sedang diverifikasi",PAID:"Lunas",PROCESSING:"Diproses",COMPLETED:"Selesai",CANCELLED:"Dibatalkan",PENDING_CONFIRMATION:"Menunggu konfirmasi"} as Record<string,string>)[order.status] ?? order.status}</span>
           </article>)}</div>}
         </section>
