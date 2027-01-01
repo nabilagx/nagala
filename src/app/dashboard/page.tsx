@@ -108,16 +108,26 @@ export default async function StudentDashboard() {
             <Link href="/catalog" className="student-quick-link">
               <span className="student-quick-icon"><BookOpen size={18} /></span><span><strong>Katalog latihan</strong><small>Tryout dan latihan PDF</small></span><ArrowRight size={16} />
             </Link>
-            <div className="student-quick-link is-coming">
-              <span className="student-quick-icon"><BookmarkCheck size={18} /></span><span><strong>Riwayat pesanan</strong><small>Rekap pembelianmu</small></span><span className="student-coming-label"><LockKeyhole size={11} /> Segera</span>
-            </div>
+            <Link href="#pesanan" className="student-quick-link">
+              <span className="student-quick-icon"><BookmarkCheck size={18} /></span><span><strong>Riwayat pesanan</strong><small>Lihat status pembelianmu</small></span><ArrowRight size={16} />
+            </Link>
             <div className="student-quick-link is-coming">
               <span className="student-quick-icon"><Trophy size={18} /></span><span><strong>Peringkat belajar</strong><small>Leaderboard NAGALA</small></span><span className="student-coming-label"><LockKeyhole size={11} /> Segera</span>
             </div>
           </section>
         </div>
 
-        <section id="pesanan" className={orderStyles.ordersSection}>\n          <div className={orderStyles.heading}><div><span>PEMBELIANMU</span><h2>Riwayat pesanan</h2><p>Pantau pembayaran dan pengiriman setiap produk.</p></div><span className={orderStyles.orderCount}>{(recentOrders ?? []).length} pesanan</span></div>\n          {!recentOrders?.length ? <div className={orderStyles.empty}>Belum ada pesanan. Produk yang kamu checkout akan muncul di sini.</div> : <div className={orderStyles.list}>{recentOrders.map((order:any)=><article className={orderStyles.order} key={order.id}>\n            <div className={orderStyles.orderTop}><strong>Pesanan NAGALA</strong><span>{new Date(order.created_at).toLocaleDateString("id-ID",{dateStyle:"medium"})}</span></div>\n            <div className={orderStyles.orderMeta}><code>{order.id}</code><strong>{new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(order.amount)}</strong></div>\n            <div className={orderStyles.items}>{(order.order_items ?? []).map((item:any)=><div className={orderStyles.item} key={item.id}><div><strong>{item.product_name}</strong><small>{item.category} · {item.quantity} item</small></div><span className={orderStyles.delivery}>{item.delivery_status==="PDF_SENT" ? "PDF telah dikirim via WhatsApp" : item.delivery_status==="ACCESS_ACTIVE" ? "Akses website aktif" : item.delivery_status==="COMPLETED" ? "Produk selesai dipenuhi" : "Menunggu pengiriman"}</span></div>)}</div>\n            <span className={orderStyles.payment}>Status pembayaran: {({WAITING_PAYMENT:"Menunggu pembayaran",PAYMENT_REVIEW:"Sedang diverifikasi",PAID:"Lunas",PROCESSING:"Diproses",COMPLETED:"Selesai",CANCELLED:"Dibatalkan",PENDING_CONFIRMATION:"Menunggu konfirmasi"} as Record<string,string>)[order.status] ?? order.status}</span>\n          </article>)}</div>}\n        </section>\n\n        <div className="student-encouragement"><Sparkles size={17} /><p><strong>Ingat, progres bukan perlombaan.</strong> Konsisten belajar dan berani mencoba adalah pencapaian yang layak dirayakan.</p></div>
+        <section id="pesanan" className={orderStyles.ordersSection}>
+          <div className={orderStyles.heading}><div><span>PEMBELIANMU</span><h2>Riwayat pesanan</h2><p>Pantau pembayaran dan pengiriman setiap produk.</p></div><span className={orderStyles.orderCount}>{(recentOrders ?? []).length} pesanan</span></div>
+          {!recentOrders?.length ? <div className={orderStyles.empty}>Belum ada pesanan. Produk yang kamu checkout akan muncul di sini.</div> : <div className={orderStyles.list}>{recentOrders.map((order:any)=><article className={orderStyles.order} key={order.id}>
+            <div className={orderStyles.orderTop}><strong>Pesanan NAGALA</strong><span>{new Date(order.created_at).toLocaleDateString("id-ID",{dateStyle:"medium"})}</span></div>
+            <div className={orderStyles.orderMeta}><code>{order.id}</code><strong>{new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(order.amount)}</strong></div>
+            <div className={orderStyles.items}>{(order.order_items ?? []).map((item:any)=><div className={orderStyles.item} key={item.id}><div><strong>{item.product_name}</strong><small>{item.category} · {item.quantity} item</small></div><span className={orderStyles.delivery}>{item.delivery_status==="PDF_SENT" ? "PDF telah dikirim via WhatsApp" : item.delivery_status==="ACCESS_ACTIVE" ? "Akses website aktif" : item.delivery_status==="COMPLETED" ? "Produk selesai dipenuhi" : "Menunggu pengiriman"}</span></div>)}</div>
+            <span className={orderStyles.payment}>Status pembayaran: {({WAITING_PAYMENT:"Menunggu pembayaran",PAYMENT_REVIEW:"Sedang diverifikasi",PAID:"Lunas",PROCESSING:"Diproses",COMPLETED:"Selesai",CANCELLED:"Dibatalkan",PENDING_CONFIRMATION:"Menunggu konfirmasi"} as Record<string,string>)[order.status] ?? order.status}</span>
+          </article>)}</div>}
+        </section>
+
+        <div className="student-encouragement"><Sparkles size={17} /><p><strong>Ingat, progres bukan perlombaan.</strong> Konsisten belajar dan berani mencoba adalah pencapaian yang layak dirayakan.</p></div>
       </section>
     </main>
   );
