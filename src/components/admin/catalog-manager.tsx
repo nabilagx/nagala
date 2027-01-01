@@ -80,15 +80,15 @@ export function AdminCatalogManager({ email }: { email: string }) {
   async function toggleProduct(product: CatalogProduct) {
     const supabase = createClient();
     const { error: updateError } = await supabase.from("catalog_products").update({ active: !product.active }).eq("id", product.id);
-    if (updateError) setError("Status produk belum berhasil diubah.");
-    else setProducts((items) => items.map((item) => item.id === product.id ? { ...item, active: !item.active } : item));
+    if (updateError) { setToastKind("error"); setError("Gagal mengubah status produk: "+updateError.message); }
+    else { setProducts((items) => items.map((item) => item.id === product.id ? { ...item, active: !item.active } : item)); setToastKind("success"); setError(product.active?"Produk dinonaktifkan.":"Produk diaktifkan."); }
   }
   async function removeProduct(id: string) {
     if (!window.confirm("Hapus produk ini dari katalog?")) return;
     const supabase = createClient();
     const { error: deleteError } = await supabase.from("catalog_products").delete().eq("id", id);
-    if (deleteError) setError("Produk belum berhasil dihapus.");
-    else setProducts((items) => items.filter((item) => item.id !== id));
+    if (deleteError) { setToastKind("error"); setError("Gagal menghapus produk: "+deleteError.message); }
+    else { setProducts((items) => items.filter((item) => item.id !== id)); setToastKind("success"); setError("Produk berhasil dihapus."); }
   }
 
   return <main className="site-shell admin-shell">
