@@ -21,7 +21,7 @@ export function CartCheckoutForm({ userId, email, defaultName, whatsappNumber, i
   const [phone,setPhone] = useState("");
   const [selectedPayment,setSelectedPayment] = useState("");
   const [voucherCode,setVoucherCode] = useState("");
-  const [voucherPreview,setVoucherPreview] = useState<{code:string;discount:number;total:number}|null>(null);
+  const [voucherPreview,setVoucherPreview] = useState<{code:string;discount:number;total:number;eligible_subtotal:number;eligible_item_count:number;min_items:number}|null>(null);
   const [voucherMessage,setVoucherMessage] = useState("");
   const [applyingVoucher,setApplyingVoucher] = useState(false);
   const [loading,setLoading] = useState(false);
@@ -51,7 +51,7 @@ export function CartCheckoutForm({ userId, email, defaultName, whatsappNumber, i
   const count=validCart.reduce((sum,p)=>sum+(cart[p.id]??0),0);
   function change(id:string,delta:number){setCart(current=>({...current,[id]:Math.max(0,Math.min(20,(current[id]??0)+delta))}));setVoucherPreview(null);setVoucherMessage("");}
   function remove(id:string){setCart(current=>{const next={...current};delete next[id];return next;});setVoucherPreview(null);setVoucherMessage("");}
-  async function applyVoucher(){if(!voucherCode.trim()){setVoucherMessage("Masukkan kode voucher terlebih dahulu.");return;}setApplyingVoucher(true);setVoucherMessage("");const {data,error:previewError}=await createClient().rpc("preview_voucher_discount",{p_code:voucherCode.trim(),p_subtotal:total});setApplyingVoucher(false);if(previewError){setVoucherPreview(null);setVoucherMessage(previewError.message);}else{setVoucherPreview(data as {code:string;discount:number;total:number});setVoucherMessage("Voucher berhasil diterapkan.");}}
+  async function applyVoucher(){if(!voucherCode.trim()){setVoucherMessage("Masukkan kode voucher terlebih dahulu.");return;}setApplyingVoucher(true);setVoucherMessage("");const {data,error:previewError}=await createClient().rpc("preview_voucher_discount",{p_code:voucherCode.trim(),p_items:validCart.map(product=>({product_id:product.id,quantity:cart[product.id]}))});setApplyingVoucher(false);if(previewError){setVoucherPreview(null);setVoucherMessage(previewError.message);}else{setVoucherPreview(data as {code:string;discount:number;total:number;eligible_subtotal:number;eligible_item_count:number;min_items:number});setVoucherMessage("Voucher berhasil diterapkan untuk produk yang memenuhi syarat.");}}
 
   async function submit(event:React.FormEvent<HTMLFormElement>){
     event.preventDefault();setError("");
@@ -110,7 +110,7 @@ export function CartCheckoutForm({ userId, email, defaultName, whatsappNumber, i
         <label>Nomor WhatsApp aktif<input value={phone} onChange={e=>setPhone(e.target.value)} required inputMode="tel" placeholder="08xxxxxxxxxx"/><small>Admin akan menghubungi nomor ini bila diperlukan.</small></label>
         <div className={styles.voucherField}><label>Kode voucher <span className={styles.optional}>Opsional</span><input value={voucherCode} onChange={e=>{setVoucherCode(e.target.value.toUpperCase());setVoucherPreview(null);setVoucherMessage("");}} maxLength={40} placeholder="Masukkan kode voucher jika ada"/></label><button type="button" onClick={()=>void applyVoucher()} disabled={applyingVoucher||!voucherCode.trim()}>{applyingVoucher?"Memeriksa...":"Gunakan voucher"}</button></div>
         {voucherMessage&&<p className={voucherPreview?styles.voucherSuccess:styles.voucherHint}>{voucherMessage}</p>}
-        <div className={styles.totalBreakdown}><div><span>Subtotal</span><strong>{rupiah(total)}</strong></div>{voucherPreview&&<div><span>Potongan ({voucherPreview.code})</span><strong>-{rupiah(voucherPreview.discount)}</strong></div>}<div className={styles.grandTotal}><span>Total pembayaran</span><strong>{rupiah(voucherPreview?.total??total)}</strong></div></div>
+        <div className={styles.totalBreakdown}><div><span>Subtotal</span><strong>{rupiah(total)}</strong></div>{voucherPreview&&<><div><span>Subtotal produk yang memenuhi syarat</span><strong>{rupiah(voucherPreview.eligible_subtotal)}</strong></div><div><span>Potongan ({voucherPreview.code})</span><strong>-{rupiah(voucherPreview.discount)}</strong></div></>}<div className={styles.grandTotal}><span>Total pembayaran</span><strong>{rupiah(voucherPreview?.total??total)}</strong></div></div>
         {error&&<p className={styles.error} role="alert">{error}</p>}
         <button type="submit" disabled={loading||validCart.length===0}>{loading?"Membuat pesanan...":<>Buat pesanan & WhatsApp <MessageCircle size={17}/></>}</button>
         <p className={styles.note}><ShieldCheck size={15}/> Pesanan tercatat di akunmu. Pembayaran diverifikasi manual oleh admin.</p>
