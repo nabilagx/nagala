@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 
 type Mode = "login" | "register";
 
-export function EmailAuthForm({ mode }: { mode: Mode }) {
+export function EmailAuthForm({ mode, next = "/dashboard" }: { mode: Mode; next?: string }) {
   const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -22,7 +22,7 @@ export function EmailAuthForm({ mode }: { mode: Mode }) {
     setError("");
     setMessage("");
     const supabase = createClient();
-    const emailRedirectTo = new URL("/auth/callback", window.location.origin).toString();
+    const callbackUrl = new URL("/auth/callback", window.location.origin);\n    callbackUrl.searchParams.set("next", next);\n    const emailRedirectTo = callbackUrl.toString();
 
     if (mode === "register") {
       const { data, error: authError } = await supabase.auth.signUp({
@@ -36,7 +36,7 @@ export function EmailAuthForm({ mode }: { mode: Mode }) {
       if (authError) {
         setError(authError.message);
       } else if (data.session) {
-        router.replace("/dashboard");
+        router.replace(next);
         router.refresh();
       } else {
         setMessage("Pendaftaran berhasil. Buka email kamu dan klik tautan verifikasi dari Supabase sebelum masuk.");
@@ -81,7 +81,7 @@ export function EmailAuthForm({ mode }: { mode: Mode }) {
       {message && <p className="auth-success" role="status">{message}</p>}
       <p className="auth-switch">
         {mode === "register" ? "Sudah punya akun?" : "Belum punya akun?"}{" "}
-        <Link href={mode === "register" ? "/login" : "/register"}>{mode === "register" ? "Masuk" : "Daftar sekarang"}</Link>
+        <Link href={`${mode === "register" ? "/login" : "/register"}?next=${encodeURIComponent(next)}`}>{mode === "register" ? "Masuk" : "Daftar sekarang"}</Link>
       </p>
     </form>
   );
