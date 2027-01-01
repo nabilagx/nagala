@@ -56,6 +56,7 @@ export function AdminCatalogManager({ email }: { email: string }) {
     if (!name.trim() || !description.trim() || !Number.isFinite(parsedPrice) || parsedPrice < 0) return;
     setSaving(true); setError("");
     const supabase = createClient();
+    let saved = false;
     const payload = {
       name: name.trim(), category, price: parsedPrice, description: description.trim(), access,
       badge: badge === "Tidak ada label" ? "" : badge, featured: badge !== "Tidak ada label",
@@ -63,16 +64,16 @@ export function AdminCatalogManager({ email }: { email: string }) {
     if (editing) {
       const { data, error: saveError } = await supabase.from("catalog_products").update(payload).eq("id", editing).select("*").single();
       if (saveError) setError("Perubahan belum tersimpan. Periksa akses admin lalu coba lagi.");
-      else setProducts((items) => items.map((item) => item.id === editing ? data as CatalogProduct : item));
+      else { setProducts((items) => items.map((item) => item.id === editing ? data as CatalogProduct : item)); saved = true; }
     } else {
       const prefix = category === "Tryout Online" ? "TRY" : category === "PDF Latihan" ? "PDF" : "BND";
       const id = `NG-${prefix}-${Date.now().toString().slice(-6)}`;
       const { data, error: saveError } = await supabase.from("catalog_products").insert({ id, ...payload, active: true }).select("*").single();
       if (saveError) setError("Produk belum berhasil ditambahkan. Periksa akses admin lalu coba lagi.");
-      else setProducts((items) => [data as CatalogProduct, ...items]);
+      else { setProducts((items) => [data as CatalogProduct, ...items]); saved = true; }
     }
     setSaving(false);
-    if (!error) setShowForm(false);
+    if (saved) setShowForm(false);
   }
   async function toggleProduct(product: CatalogProduct) {
     const supabase = createClient();
