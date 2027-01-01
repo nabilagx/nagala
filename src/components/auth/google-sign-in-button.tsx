@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { createClient } from "@/lib/supabase/client";
 
-export function GoogleSignInButton() {
+export function GoogleSignInButton({ next = "/dashboard" }: { next?: string }) {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -12,7 +12,7 @@ export function GoogleSignInButton() {
     setLoading(true);
     setErrorMessage("");
     const supabase = createClient();
-    const redirectTo = new URL("/auth/callback", window.location.origin);
+    const redirectTo = new URL("/auth/callback", window.location.origin);\n    redirectTo.searchParams.set("next", next);
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
