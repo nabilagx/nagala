@@ -49,7 +49,7 @@ export function AdminOrdersManager({email}:{email:string}){
     if(issueError||!data){setToastKind("error");setError("Kode akses gagal dibuat: "+(issueError?.message??"Respons kosong"));setSaving(null);return;}
     const result=data as {code:string;email:string;product_name:string};
     setAccessCodes(current=>({...current,[item.id]:{code:result.code,email:result.email}}));
-    const text=["Halo "+order.customer_name+"!","Kode akses NAGALA untuk produk *"+result.product_name+"* sudah tersedia.","","Kode redeem: *"+result.code+"*","Email akun: "+result.email,"","Silakan login dengan email tersebut, lalu buka "+window.location.origin+"/redeem untuk mengaktifkan akses. Masa aktif 1 tahun dihitung sejak kode berhasil diredeem.","Simpan kode ini dan jangan bagikan kepada orang lain."].join("\\n");
+    const text=["Halo "+order.customer_name+"!","Kode akses NAGALA untuk produk *"+result.product_name+"* sudah tersedia.","","Kode redeem: *"+result.code+"*","Email akun: "+result.email,"","Silakan login dengan email tersebut, lalu buka "+window.location.origin+"/redeem untuk mengaktifkan akses. Masa aktif 1 tahun dihitung sejak kode berhasil diredeem.","Simpan kode ini dan jangan bagikan kepada orang lain."].join("\n");
     window.open("https://wa.me/"+order.customer_phone.replace(/\\D/g,"")+"?text="+encodeURIComponent(text),"_blank","noopener,noreferrer");
     setToastKind("success");setError("Kode berhasil dibuat. Pastikan pesan WhatsApp benar-benar dikirim, lalu ubah status produk menjadi Kode akses dikirim.");
     setSaving(null);
@@ -97,7 +97,8 @@ export function AdminOrdersManager({email}:{email:string}){
     else{setOrders(items=>items.map(order=>order.id!==orderId?order:{...order,order_items:order.order_items.map(item=>item.id===itemId?{...item,delivery_status}:item)}));setToastKind("success");setError("Status pemenuhan produk berhasil diperbarui.");void load();}
     setSaving(null);
   }
-  const filteredOrders=orders.filter(order=>filter==="ALL"||(filter==="PENDING"?(order.order_items??[]).some(item=>item.delivery_status==="PENDING"):(order.order_items??[]).length>0&&(order.order_items??[]).every(item=>item.delivery_status!=="PENDING")));\n  return <main className="site-shell admin-shell">
+  const filteredOrders=orders.filter(order=>filter==="ALL"||(filter==="PENDING"?(order.order_items??[]).some(item=>item.delivery_status==="PENDING"):(order.order_items??[]).length>0&&(order.order_items??[]).every(item=>item.delivery_status!=="PENDING")));
+  return <main className="site-shell admin-shell">
     <header className="admin-topbar"><Link href="/admin" className="brand"><img className="brand-logo" src="https://imgur.com/y9vt6v8.png" alt="NAGALA"/><span className="brand-name">NAGALA<span>.</span><small>ADMIN</small></span></Link><div className="admin-user"><span className="admin-avatar">{email.slice(0,1).toUpperCase()}</span><span><strong>Administrator</strong><small>{email}</small></span><form action="/auth/sign-out" method="post"><button className="admin-logout" type="submit">Keluar</button></form></div></header>
     <div className="admin-breadcrumb"><Link href="/admin"><ArrowLeft size={15}/> Dashboard</Link><span>/</span><strong>Pesanan</strong></div>
     <section className="admin-page-heading"><div><div className="eyebrow">ORDER MANAGEMENT</div><h1>Pesanan pelanggan.</h1><p>Verifikasi pembayaran dan tandai pengiriman untuk setiap produk secara terpisah.</p></div><button className="button button-outline" onClick={()=>void load()}><RefreshCw size={16}/> Muat ulang</button></section>
