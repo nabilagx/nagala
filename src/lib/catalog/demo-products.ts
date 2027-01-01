@@ -10,6 +10,7 @@ export type CatalogProduct = {
   access: string;
   featured?: boolean;
   active: boolean;
+  delivery_type?: "PDF" | "ACCESS";
 };
 
 export const demoProducts: CatalogProduct[] = [
@@ -17,6 +18,7 @@ export const demoProducts: CatalogProduct[] = [
     id: "NG-TRY-001",
     name: "Tryout UTBK 2027 — Paket Perdana",
     category: "Tryout Online",
+    delivery_type: "ACCESS",
     description: "Simulasi latihan UTBK dengan subtes terstruktur, timer, dan pembahasan yang disiapkan bertahap.",
     price: 7000,
     badge: "Paling diminati",
@@ -28,6 +30,7 @@ export const demoProducts: CatalogProduct[] = [
     id: "NG-PDF-001",
     name: "Bank Soal Penalaran Umum",
     category: "PDF Latihan",
+    delivery_type: "PDF",
     description: "Kumpulan latihan penalaran umum untuk membangun ketelitian dan strategi mengerjakan soal.",
     price: 9000,
     badge: "PDF digital",
@@ -48,6 +51,7 @@ export const demoProducts: CatalogProduct[] = [
     id: "NG-BND-001",
     name: "Paket Persiapan UTBK",
     category: "Paket Bundel",
+    delivery_type: "ACCESS",
     description: "Paket gabungan akses tryout online dan materi PDF pilihan untuk persiapan lebih terarah.",
     price: 19000,
     badge: "Paket hemat",
