@@ -11,7 +11,7 @@ export function StudentAccessCards(){
  const bg=ctx.createLinearGradient(0,0,1600,1000);bg.addColorStop(0,"#fffaf0");bg.addColorStop(1,"#f1e5cf");ctx.fillStyle=bg;ctx.fillRect(0,0,1600,1000);
  ctx.fillStyle="#93372a";ctx.beginPath();ctx.roundRect(45,45,1510,910,42);ctx.fill();
  ctx.fillStyle="#f7f1e3";ctx.beginPath();ctx.roundRect(65,65,1470,870,30);ctx.fill();
- ctx.fillStyle="#93372a";ctx.beginPath();ctx.roundRect(65,65,1470,310,{upperLeft:30,upperRight:30,lowerLeft:0,lowerRight:0});ctx.fill();
+ ctx.fillStyle="#93372a";ctx.beginPath();ctx.roundRect(65,65,1470,310,[30,30,0,0]);ctx.fill();
  ctx.fillStyle="#d8b66a";ctx.beginPath();ctx.arc(1370,200,135,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.18;ctx.beginPath();ctx.arc(1370,200,190,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
  ctx.fillStyle="#fff";ctx.font="800 42px Arial";ctx.fillText("NAGALA",120,155);ctx.font="600 19px Arial";ctx.fillText("EDUCATION  ·  DIGITAL LEARNING PASS",120,198);ctx.font="700 22px Arial";ctx.fillText("KARTU AKSES RESMI",120,290);
  ctx.fillStyle="#292522";ctx.font="700 22px Arial";ctx.fillText("PRODUK",120,455);ctx.font="700 38px Arial";ctx.fillText(item?.product_name??"Akses belajar NAGALA",120,510,1250);
