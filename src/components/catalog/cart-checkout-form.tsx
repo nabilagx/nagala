@@ -13,7 +13,7 @@ type PaymentMethod = {id:string;name:string;account_number:string;account_name:s
 function rupiah(value: number) { return new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(value); }
 
 export function CartCheckoutForm({ userId, email, defaultName, whatsappNumber, initialProductId, paymentMethods }: {
-  userId:string; email:string; defaultName:string; whatsappNumber:string; initialProductId?:string;
+  userId:string; email:string; defaultName:string; whatsappNumber:string; initialProductId?:string; paymentMethods:PaymentMethod[];
 }) {
   const [cart,setCart] = useState<Cart>({});
   const [products,setProducts] = useState<CatalogProduct[]>([]);
