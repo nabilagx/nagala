@@ -16,7 +16,7 @@ export default async function StudentDashboard() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: recentOrders } = await supabase.from("orders").select("id,order_code,customer_name,amount,subtotal_amount,discount_amount,voucher_code,status,created_at,order_items(id,product_name,category,delivery_type,quantity,unit_price,delivery_status)").order("created_at", { ascending: false });
+  const { data: recentOrders } = await supabase.from("orders").select("id,order_code,customer_name,amount,subtotal_amount,discount_amount,voucher_code,status,created_at,order_items(id,product_name,category,delivery_type,quantity,unit_price,delivery_status,access_codes(redeemed_at,expires_at))").order("created_at", { ascending: false });
   const displayName = user.user_metadata.full_name ?? user.user_metadata.name ?? "Teman NAGALA";
   const firstName = displayName.trim().split(/\s+/)[0] || "Teman";
   const initial = firstName.charAt(0).toUpperCase();
@@ -133,6 +133,8 @@ export default async function StudentDashboard() {
                 <div className={orderStyles.statusStack}>
                   <div className={orderStyles.statusLine}><span>Status pembayaran</span><b data-status={order.status}>{({WAITING_PAYMENT:"Menunggu pembayaran",PAYMENT_REVIEW:"Sedang diverifikasi",PAID:"Lunas",PROCESSING:"Diproses",COMPLETED:"Selesai",CANCELLED:"Dibatalkan",PENDING_CONFIRMATION:"Menunggu konfirmasi"} as Record<string,string>)[order.status]??order.status}</b></div>
                   <div className={orderStyles.statusLine}><span>Status produk</span><b data-status={item.delivery_status}>{item.delivery_status==="PDF_SENT"?"PDF telah dikirim via WhatsApp":item.delivery_status==="ACCESS_CODE_SENT"?"Kode redeem dikirim via WhatsApp":item.delivery_status==="ACCESS_ACTIVE"?"Akses website aktif":item.delivery_status==="REDEEMED"?"Kode berhasil diredeem":item.delivery_status==="COMPLETED"?"Selesai":"Belum diverifikasi admin"}</b></div>
+                  {item.delivery_type!=="PDF"&&Array.isArray(item.access_codes)&&item.access_codes[0]?.redeemed_at&&<div className={orderStyles.statusLine}><span>Masa aktif akses</span><b data-status="REDEEMED">Berakhir {new Date(item.access_codes[0].expires_at).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})}</b></div>}
+                  {item.delivery_type!=="PDF"&&item.delivery_status==="ACCESS_CODE_SENT"&&(!Array.isArray(item.access_codes)||!item.access_codes[0]?.redeemed_at)&&<div className={orderStyles.statusLine}><span>Masa aktif</span><b>1 tahun sejak kode diredeem</b></div>}
                 </div>
                 <div className={orderStyles.orderActions}><span className={orderStyles.payment}>{item.category} · {item.quantity} item</span><StudentInvoiceDownload order={{...order,customer_name:order.customer_name??displayName,order_items:[item]}}/></div>
               </article>)}</div>}
