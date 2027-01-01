@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, ClipboardList, Package, Settings2, Users, CreditCard, ChartNoAxesCombined } from "lucide-react";
+import { ArrowRight, ClipboardList, Package, Settings2, Users, CreditCard, ChartNoAxesCombined, TicketPercent } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { isAdminEmail } from "@/lib/auth/roles";
 
@@ -36,6 +36,7 @@ export default async function AdminDashboard() {
       <Link href="/admin/catalog" className="admin-home-card"><span className="admin-home-icon"><Package size={22} /></span><span className="eyebrow">PRODUK</span><h2>Manajemen katalog</h2><p>Tambah produk, ubah harga, atur kategori, dan kelola status publikasi.</p><strong>Buka katalog <ArrowRight size={16} /></strong></Link>
       <Link href="/admin/orders" className="admin-home-card"><span className="admin-home-icon"><ClipboardList size={22} /></span><span className="eyebrow">TRANSAKSI</span><h2>Pesanan</h2><p>Periksa pesanan, verifikasi pembayaran, hubungi pelanggan, dan perbarui pemenuhan.</p><strong>Buka pesanan <ArrowRight size={16} /></strong></Link>
       <Link href="/admin/payment-methods" className="admin-home-card"><span className="admin-home-icon"><Settings2 size={22} /></span><span className="eyebrow">PEMBAYARAN</span><h2>Metode pembayaran</h2><p>Atur DANA, GoPay, ShopeePay, QRIS, rekening bank, dan informasi tujuan transfer.</p><strong>Atur pembayaran <ArrowRight size={16} /></strong></Link>
+      <Link href="/admin/vouchers" className="admin-home-card"><span className="admin-home-icon"><TicketPercent size={22} /></span><span className="eyebrow">PROMO</span><h2>Voucher diskon</h2><p>Buat kode potongan persentase atau nominal dan atur masa berlaku serta kuotanya.</p><strong>Kelola voucher <ArrowRight size={16} /></strong></Link>
       <Link href="/admin/customers" className="admin-home-card"><span className="admin-home-icon"><Users size={22} /></span><span className="eyebrow">PELANGGAN</span><h2>Data pelanggan</h2><p>Lihat daftar akun, riwayat pesanan, dan ringkasan pembelian pelanggan.</p><strong>Buka pelanggan <ArrowRight size={16} /></strong></Link>
     </section>
   </main>;
