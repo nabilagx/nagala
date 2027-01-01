@@ -17,6 +17,7 @@ export function AdminCatalogManager({ email }: { email: string }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [category, setCategory] = useState<CatalogCategory>("Tryout Online");
+  const [deliveryType,setDeliveryType] = useState<"PDF"|"ACCESS">("ACCESS");
   const [price, setPrice] = useState("7000");
   const [description, setDescription] = useState("");
   const [access, setAccess] = useState("Akses online 1 tahun setelah redeem");
@@ -44,11 +45,11 @@ export function AdminCatalogManager({ email }: { email: string }) {
   const activeCount = products.filter((product) => product.active).length;
 
   function openCreate() {
-    setEditing(null); setName(""); setCategory("Tryout Online"); setPrice("7000"); setDescription("");
+    setEditing(null); setName(""); setCategory("Tryout Online"); setDeliveryType("ACCESS"); setPrice("7000"); setDescription("");
     setAccess("Akses online 1 tahun setelah redeem"); setBadge("Bestseller"); setError(""); setShowForm(true);
   }
   function openEdit(product: CatalogProduct) {
-    setEditing(product.id); setName(product.name); setCategory(product.category); setPrice(String(product.price));
+    setEditing(product.id); setName(product.name); setCategory(product.category); setDeliveryType(product.delivery_type ?? (product.category==="PDF Latihan"?"PDF":"ACCESS")); setPrice(String(product.price));
     setDescription(product.description); setAccess(product.access);
     setBadge(product.featured ? product.badge : "Tidak ada label"); setError(""); setShowForm(true);
   }
@@ -60,7 +61,7 @@ export function AdminCatalogManager({ email }: { email: string }) {
     const supabase = createClient();
     let saved = false;
     const payload = {
-      name: name.trim(), category, price: parsedPrice, description: description.trim(), access,
+      name: name.trim(), category, delivery_type: deliveryType, price: parsedPrice, description: description.trim(), access,
       badge: badge === "Tidak ada label" ? "" : badge, featured: badge !== "Tidak ada label",
     };
     if (editing) {
@@ -105,6 +106,6 @@ export function AdminCatalogManager({ email }: { email: string }) {
       {!loading && visible.length === 0 && <div className="admin-no-results">Tidak ada produk yang cocok dengan pencarian.</div>}</div>
     </section>
     <div className="admin-bottom-link"><Link href="/catalog" target="_blank"><LayoutDashboard size={15} /> Lihat katalog customer <span>↗</span></Link></div>
-    {showForm && <div className="admin-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowForm(false); }}><section className="admin-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title"><div className="admin-modal-heading"><div><span className="eyebrow">{editing ? "PERBARUI PRODUK" : "PRODUK BARU"}</span><h2 id="product-modal-title">{editing ? "Edit produk" : "Tambah produk"}</h2></div><button className="modal-close" onClick={() => setShowForm(false)} aria-label="Tutup"><X size={19} /></button></div><form onSubmit={saveProduct} className="admin-product-form"><label>Nama produk<input value={name} onChange={(e) => setName(e.target.value)} required placeholder="Contoh: Tryout UTBK Paket 1" /></label><div className="admin-form-two"><label>Kategori<select value={category} onChange={(e) => { const next=e.target.value as CatalogCategory; setCategory(next); setAccess(next === "PDF Latihan" ? "Dikirim admin melalui WhatsApp" : "Akses online 1 tahun setelah redeem"); }}><option>Tryout Online</option><option>PDF Latihan</option><option>Paket Bundel</option></select></label><label>Harga (Rp)<input type="number" min="0" step="500" value={price} onChange={(e) => setPrice(e.target.value)} required /></label></div><label>Deskripsi<textarea value={description} onChange={(e) => setDescription(e.target.value)} required rows={3} placeholder="Jelaskan isi dan manfaat produk..." /></label><label>Keterangan akses<input value={access} onChange={(e) => setAccess(e.target.value)} required /></label><label>Label produk<select value={badge} onChange={(e) => setBadge(e.target.value)}><option>Bestseller</option><option>Pilihan Terbaik</option><option>Early Access</option><option>Produk baru</option><option>Tidak ada label</option></select></label><div className="admin-form-actions"><button type="button" className="button button-outline" onClick={() => setShowForm(false)}>Batal</button><button type="submit" className="button button-primary" disabled={saving}>{saving ? "Menyimpan..." : editing ? "Simpan perubahan" : "Tambahkan produk"}</button></div></form></section></div>}
+    {showForm && <div className="admin-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowForm(false); }}><section className="admin-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title"><div className="admin-modal-heading"><div><span className="eyebrow">{editing ? "PERBARUI PRODUK" : "PRODUK BARU"}</span><h2 id="product-modal-title">{editing ? "Edit produk" : "Tambah produk"}</h2></div><button className="modal-close" onClick={() => setShowForm(false)} aria-label="Tutup"><X size={19} /></button></div><form onSubmit={saveProduct} className="admin-product-form"><label>Nama produk<input value={name} onChange={(e) => setName(e.target.value)} required placeholder="Contoh: Tryout UTBK Paket 1" /></label><div className="admin-form-two"><label>Kategori<select value={category} onChange={(e) => { const next=e.target.value as CatalogCategory; setCategory(next); if(next==="PDF Latihan")setDeliveryType("PDF");setAccess(next === "PDF Latihan" ? "Dikirim admin melalui WhatsApp" : "Akses online 1 tahun setelah redeem"); }}><option>Tryout Online</option><option>PDF Latihan</option><option>Paket Bundel</option></select></label><label>Harga (Rp)<input type="number" min="0" step="500" value={price} onChange={(e) => setPrice(e.target.value)} required /></label></div><label>Jenis pengiriman<select value={deliveryType} onChange={e=>setDeliveryType(e.target.value as "PDF"|"ACCESS")}><option value="ACCESS">Kode akses website (redeem)</option><option value="PDF">File PDF via WhatsApp</option></select></label><label>Deskripsi<textarea value={description} onChange={(e) => setDescription(e.target.value)} required rows={3} placeholder="Jelaskan isi dan manfaat produk..." /></label><label>Keterangan akses<input value={access} onChange={(e) => setAccess(e.target.value)} required /></label><label>Label produk<select value={badge} onChange={(e) => setBadge(e.target.value)}><option>Bestseller</option><option>Pilihan Terbaik</option><option>Early Access</option><option>Produk baru</option><option>Tidak ada label</option></select></label><div className="admin-form-actions"><button type="button" className="button button-outline" onClick={() => setShowForm(false)}>Batal</button><button type="submit" className="button button-primary" disabled={saving}>{saving ? "Menyimpan..." : editing ? "Simpan perubahan" : "Tambahkan produk"}</button></div></form></section></div>}
   </main>;
 }
