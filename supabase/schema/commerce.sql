@@ -155,7 +155,7 @@ create policy "Customers can add valid items to own orders"
     and exists (
       select 1 from public.catalog_products p
       where p.id = product_id and p.active = true
-        and p.name = product_name and p.category = category
+        and p.name = order_items.product_name and p.category = order_items.category
         and p.price = unit_price
     )
   );
