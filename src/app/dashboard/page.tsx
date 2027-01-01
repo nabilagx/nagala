@@ -14,7 +14,7 @@ export default async function StudentDashboard() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: recentOrders } = await supabase.from("orders").select("id,amount,status,created_at,order_items(id,product_name,category,quantity,delivery_status)").order("created_at", { ascending: false }).limit(8);
+  const { data: recentOrders } = await supabase.from("orders").select("id,order_code,amount,status,created_at,order_items(id,product_name,category,quantity,delivery_status)").order("created_at", { ascending: false }).limit(8);
   const displayName = user.user_metadata.full_name ?? user.user_metadata.name ?? "Teman NAGALA";
   const firstName = displayName.trim().split(/\s+/)[0] || "Teman";
   const initial = firstName.charAt(0).toUpperCase();
@@ -121,7 +121,7 @@ export default async function StudentDashboard() {
           <div className={orderStyles.heading}><div><span>PEMBELIANMU</span><h2>Riwayat pesanan</h2><p>Pantau pembayaran dan pengiriman setiap produk.</p></div><span className={orderStyles.orderCount}>{(recentOrders ?? []).length} pesanan</span></div>
           {!recentOrders?.length ? <div className={orderStyles.empty}>Belum ada pesanan. Produk yang kamu checkout akan muncul di sini.</div> : <div className={orderStyles.list}>{recentOrders.map((order:any)=><article className={orderStyles.order} key={order.id}>
             <div className={orderStyles.orderTop}><strong>Pesanan NAGALA</strong><span>{new Date(order.created_at).toLocaleDateString("id-ID",{dateStyle:"medium"})}</span></div>
-            <div className={orderStyles.orderMeta}><code>{order.id}</code><strong>{new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(order.amount)}</strong></div>
+            <div className={orderStyles.orderMeta}><code>{order.order_code}</code><strong>{new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(order.amount)}</strong></div>
             <div className={orderStyles.items}>{(order.order_items ?? []).map((item:any)=><div className={orderStyles.item} key={item.id}><div><strong>{item.product_name}</strong><small>{item.category} · {item.quantity} item</small></div><span className={orderStyles.delivery}>{item.delivery_status==="PDF_SENT" ? "PDF telah dikirim via WhatsApp" : item.delivery_status==="ACCESS_ACTIVE" ? "Akses website aktif" : item.delivery_status==="COMPLETED" ? "Produk selesai dipenuhi" : "Menunggu pengiriman"}</span></div>)}</div>
             <span className={orderStyles.payment}>Status pembayaran: {({WAITING_PAYMENT:"Menunggu pembayaran",PAYMENT_REVIEW:"Sedang diverifikasi",PAID:"Lunas",PROCESSING:"Diproses",COMPLETED:"Selesai",CANCELLED:"Dibatalkan",PENDING_CONFIRMATION:"Menunggu konfirmasi"} as Record<string,string>)[order.status] ?? order.status}</span>
           </article>)}</div>}
