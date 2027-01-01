@@ -12,7 +12,8 @@ export function GoogleSignInButton({ next = "/dashboard" }: { next?: string }) {
     setLoading(true);
     setErrorMessage("");
     const supabase = createClient();
-    const redirectTo = new URL("/auth/callback", window.location.origin);\n    redirectTo.searchParams.set("next", next);
+    const redirectTo = new URL("/auth/callback", window.location.origin);
+    redirectTo.searchParams.set("next", next);
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
