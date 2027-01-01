@@ -55,7 +55,7 @@ export function AdminOrdersManager({email}:{email:string}){
         {orders.map(order=><article className="admin-order-card" key={order.id}>
           <div className="admin-order-top"><strong>{order.customer_name}</strong><span>{new Date(order.created_at).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})}</span></div>
           <div className={styles.customerLine}><span>{order.customer_phone}</span><strong>{money(order.amount)}</strong></div>
-          <div className={styles.orderId}><code>{order.id}</code><a className="admin-order-wa" href={"https://wa.me/"+order.customer_phone.replace(/\\D/g,"")} target="_blank" rel="noreferrer"><MessageCircle size={15}/> Hubungi pelanggan</a></div>
+          <div className={styles.orderId}><code>{order.id}</code><a className="admin-order-wa" href={"https://wa.me/"+order.customer_phone.replace(/\D/g,"")} target="_blank" rel="noreferrer"><MessageCircle size={15}/> Hubungi pelanggan</a></div>
           <div className={styles.itemsHeading}><PackageCheck size={15}/> {order.order_items?.length??0} produk dalam pesanan</div>
           {(order.order_items??[]).map(item=><div className={styles.item} key={item.id}>
             <div className={styles.itemInfo}><strong>{item.product_name}</strong><small>{item.category} · {item.quantity} × {money(item.unit_price)}</small></div>
