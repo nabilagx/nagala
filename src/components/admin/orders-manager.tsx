@@ -25,7 +25,7 @@ export function AdminOrdersManager({email}:{email:string}){
     setLoading(true);setError("");
     const supabase=createClient();
     const {data,error:loadError}=await supabase.from("orders").select("id,order_code,user_id,product_name,customer_name,customer_phone,amount,status,created_at,order_items(id,product_name,category,quantity,unit_price,delivery_status)").order("created_at",{ascending:false});
-    if(loadError)setError("Pesanan belum dapat dimuat. Pastikan akun ini sudah terdaftar sebagai admin.");
+    if(loadError){setToastKind("error");setError("Gagal memuat pesanan: "+loadError.message);}
     else setOrders((data??[]) as Order[]);
     setLoading(false);
   }
