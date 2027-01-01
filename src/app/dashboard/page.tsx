@@ -16,7 +16,7 @@ export default async function StudentDashboard() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: recentOrders } = await supabase.from("orders").select("id,order_code,amount,subtotal_amount,discount_amount,voucher_code,status,created_at,order_items(id,product_name,category,quantity,unit_price,delivery_status)").order("created_at", { ascending: false });
+  const { data: recentOrders } = await supabase.from("orders").select("id,order_code,customer_name,amount,subtotal_amount,discount_amount,voucher_code,status,created_at,order_items(id,product_name,category,quantity,unit_price,delivery_status)").order("created_at", { ascending: false });
   const displayName = user.user_metadata.full_name ?? user.user_metadata.name ?? "Teman NAGALA";
   const firstName = displayName.trim().split(/\s+/)[0] || "Teman";
   const initial = firstName.charAt(0).toUpperCase();
@@ -128,7 +128,7 @@ export default async function StudentDashboard() {
             <div className={orderStyles.orderTop}><strong>Pesanan NAGALA</strong><span>{new Date(order.created_at).toLocaleDateString("id-ID",{dateStyle:"medium"})}</span></div>
             <div className={orderStyles.orderMeta}><code>{order.order_code}</code><strong>{new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(order.amount)}</strong></div>
             <div className={orderStyles.items}>{(order.order_items ?? []).map((item:any)=><div className={orderStyles.item} key={item.id}><div><strong>{item.product_name}</strong><small>{item.category} · {item.quantity} item</small></div><span className={orderStyles.delivery}>{item.delivery_status==="PDF_SENT" ? "PDF telah dikirim via WhatsApp oleh admin" : item.delivery_status==="ACCESS_CODE_SENT" ? "Kode akses telah dikirim via WhatsApp oleh admin" : item.delivery_status==="ACCESS_ACTIVE" ? "Akses website aktif" : item.delivery_status==="REDEEMED" ? "Kode berhasil diredeem" : item.delivery_status==="COMPLETED" ? "Produk selesai dipenuhi" : "Menunggu verifikasi dan pengiriman"}</span></div>)}</div>
-            <div className={orderStyles.orderActions}><span className={orderStyles.payment}>Status pembayaran: {({WAITING_PAYMENT:"Menunggu pembayaran",PAYMENT_REVIEW:"Sedang diverifikasi",PAID:"Lunas",PROCESSING:"Diproses",COMPLETED:"Selesai",CANCELLED:"Dibatalkan",PENDING_CONFIRMATION:"Menunggu konfirmasi"} as Record<string,string>)[order.status] ?? order.status}</span><StudentInvoiceDownload order={{...order,customer_name:displayName,order_items:order.order_items??[]}}/></div>
+            <div className={orderStyles.orderActions}><span className={orderStyles.payment}>Status pembayaran: {({WAITING_PAYMENT:"Menunggu pembayaran",PAYMENT_REVIEW:"Sedang diverifikasi",PAID:"Lunas",PROCESSING:"Diproses",COMPLETED:"Selesai",CANCELLED:"Dibatalkan",PENDING_CONFIRMATION:"Menunggu konfirmasi"} as Record<string,string>)[order.status] ?? order.status}</span><StudentInvoiceDownload order={{...order,customer_name:order.customer_name??displayName,order_items:order.order_items??[]}}/></div>
           </article>)}</div>}
         </section>
 
