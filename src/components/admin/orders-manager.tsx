@@ -22,6 +22,7 @@ export function AdminOrdersManager({email}:{email:string}){
   const [toastKind,setToastKind]=useState<"success"|"error">("success");
   const [filter,setFilter]=useState<"ALL"|"PENDING"|"SENT">("ALL");
   const [accessCodes,setAccessCodes]=useState<Record<string,{code:string;email:string}>>({});
+  const [whatsappLinks,setWhatsappLinks]=useState<Record<string,string>>({});
   async function load(){
     setLoading(true);setError("");
     const supabase=createClient();
@@ -50,8 +51,8 @@ export function AdminOrdersManager({email}:{email:string}){
     const result=data as {code:string;email:string;product_name:string};
     setAccessCodes(current=>({...current,[item.id]:{code:result.code,email:result.email}}));
     const text=["Halo "+order.customer_name+"!","Kode akses NAGALA untuk produk *"+result.product_name+"* sudah tersedia.","","Kode redeem: *"+result.code+"*","Email akun: "+result.email,"","Silakan login dengan email tersebut, lalu buka "+window.location.origin+"/redeem untuk mengaktifkan akses. Masa aktif 1 tahun dihitung sejak kode berhasil diredeem.","Simpan kode ini dan jangan bagikan kepada orang lain."].join("\n");
-    window.open("https://wa.me/"+order.customer_phone.replace(/\\D/g,"")+"?text="+encodeURIComponent(text),"_blank","noopener,noreferrer");
-    setToastKind("success");setError("Kode berhasil dibuat. Pastikan pesan WhatsApp benar-benar dikirim, lalu ubah status produk menjadi Kode akses dikirim.");
+    setWhatsappLinks(current=>({...current,[item.id]:"https://wa.me/"+order.customer_phone.replace(/\\D/g,"")+"?text="+encodeURIComponent(text)}));
+    setToastKind("success");setError("Kode berhasil dibuat. Klik tautan WhatsApp untuk mengirimkannya, lalu ubah status produk menjadi Kode akses dikirim.");
     setSaving(null);
   }
   function downloadInvoice(order:Order){
@@ -113,7 +114,7 @@ export function AdminOrdersManager({email}:{email:string}){
           <div className={styles.itemsHeading}><PackageCheck size={15}/> {order.order_items?.length??0} produk dalam pesanan</div>
           {(order.order_items??[]).map(item=><div className={styles.item} key={item.id}>
             <div className={styles.itemInfo}><strong>{item.product_name}</strong><small>{item.category} · {item.quantity} × {money(item.unit_price)}</small></div>
-            <div className={styles.itemControls}>{item.delivery_type==="PDF"?<select value={item.delivery_status} disabled={saving===item.id} onChange={event=>void updateDelivery(order.id,item.id,event.target.value)} aria-label={"Status pengiriman "+item.product_name}>{["PENDING","PDF_SENT","COMPLETED"].map(status=><option key={status} value={status}>{deliveryLabels[status]}</option>)}</select>:<><button type="button" className={styles.issueButton} disabled={saving===item.id} onClick={()=>void issueAccessCode(order,item)}>{saving===item.id?"Menyiapkan...":accessCodes[item.id]?"Kirim ulang kode via WA":"Buat kode & kirim WA"}</button>{accessCodes[item.id]&&<span className={styles.codePreview}>Kode: <b>{accessCodes[item.id].code}</b></span>}<select value={item.delivery_status} disabled={saving===item.id} onChange={event=>void updateDelivery(order.id,item.id,event.target.value)} aria-label={"Status pengiriman "+item.product_name}>{["PENDING","ACCESS_CODE_SENT","REDEEMED","COMPLETED"].map(status=><option key={status} value={status}>{deliveryLabels[status]}</option>)}</select></>}</div>
+            <div className={styles.itemControls}>{item.delivery_type==="PDF"?<select value={item.delivery_status} disabled={saving===item.id} onChange={event=>void updateDelivery(order.id,item.id,event.target.value)} aria-label={"Status pengiriman "+item.product_name}>{["PENDING","PDF_SENT","COMPLETED"].map(status=><option key={status} value={status}>{deliveryLabels[status]}</option>)}</select>:<><button type="button" className={styles.issueButton} disabled={saving===item.id} onClick={()=>void issueAccessCode(order,item)}>{saving===item.id?"Menyiapkan...":accessCodes[item.id]?"Kirim ulang kode via WA":"Buat kode & kirim WA"}</button>{accessCodes[item.id]&&<span className={styles.codePreview}>Kode: <b>{accessCodes[item.id].code}</b></span>}{whatsappLinks[item.id]&&<a className={styles.waLink} href={whatsappLinks[item.id]} target="_blank" rel="noreferrer"><MessageCircle size={14}/> Buka WhatsApp untuk kirim</a>}<select value={item.delivery_status} disabled={saving===item.id} onChange={event=>void updateDelivery(order.id,item.id,event.target.value)} aria-label={"Status pengiriman "+item.product_name}>{["PENDING","ACCESS_CODE_SENT","ACCESS_ACTIVE","REDEEMED","COMPLETED"].map(status=><option key={status} value={status}>{deliveryLabels[status]}</option>)}</select></>}</div>
           </div>)}
           <div className={styles.paymentRow}><span>Status pembayaran</span><select value={order.status} disabled={saving===order.id||order.status==="PAID"} onChange={event=>void updateStatus(order.id,event.target.value)} aria-label="Status pembayaran">{order.status==="PAID"&&<option value="PAID">Lunas (otomatis)</option>}{statuses.filter(status=>status!=="PAID").map(status=><option key={status} value={status}>{labels[status]}</option>)}</select></div>
         </article>)}
