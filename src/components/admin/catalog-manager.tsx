@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Eye, EyeOff, FilePlus2, LayoutDashboard, Pencil, Plus, Search, Tag, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import type { CatalogCategory, CatalogProduct } from "@/lib/catalog/demo-products";
+import { AdminToast } from "./admin-toast";
 
 const categories: CatalogCategory[] = ["Tryout Online", "PDF Latihan", "Paket Bundel"];
 const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
@@ -23,6 +24,7 @@ export function AdminCatalogManager({ email }: { email: string }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [toastKind,setToastKind] = useState<"success"|"error">("success");
 
   useEffect(() => {
     let active = true;
@@ -30,7 +32,7 @@ export function AdminCatalogManager({ email }: { email: string }) {
       const supabase = createClient();
       const { data, error: loadError } = await supabase.from("catalog_products").select("*").order("created_at", { ascending: false });
       if (!active) return;
-      if (loadError) setError("Katalog admin belum dapat dimuat. Pastikan akunmu sudah terdaftar sebagai admin.");
+      if (loadError) { setToastKind("error"); setError("Katalog gagal dimuat: "+loadError.message); }
       else setProducts((data ?? []) as CatalogProduct[]);
       setLoading(false);
     }
@@ -63,17 +65,17 @@ export function AdminCatalogManager({ email }: { email: string }) {
     };
     if (editing) {
       const { data, error: saveError } = await supabase.from("catalog_products").update(payload).eq("id", editing).select("*").single();
-      if (saveError) setError("Perubahan belum tersimpan. Periksa akses admin lalu coba lagi.");
+      if (saveError) { setToastKind("error"); setError("Gagal memperbarui produk: "+saveError.message); }
       else { setProducts((items) => items.map((item) => item.id === editing ? data as CatalogProduct : item)); saved = true; }
     } else {
       const prefix = category === "Tryout Online" ? "TRY" : category === "PDF Latihan" ? "PDF" : "BND";
       const id = `NG-${prefix}-${Date.now().toString().slice(-6)}`;
       const { data, error: saveError } = await supabase.from("catalog_products").insert({ id, ...payload, active: true }).select("*").single();
-      if (saveError) setError("Produk belum berhasil ditambahkan. Periksa akses admin lalu coba lagi.");
+      if (saveError) { setToastKind("error"); setError("Gagal menambahkan produk: "+saveError.message); }
       else { setProducts((items) => [data as CatalogProduct, ...items]); saved = true; }
     }
     setSaving(false);
-    if (saved) setShowForm(false);
+    if (saved) { setShowForm(false); setToastKind("success"); setError(editing?"Perubahan produk berhasil disimpan.":"Produk berhasil ditambahkan."); }
   }
   async function toggleProduct(product: CatalogProduct) {
     const supabase = createClient();
@@ -94,7 +96,7 @@ export function AdminCatalogManager({ email }: { email: string }) {
     <div className="admin-breadcrumb"><Link href="/admin"><ArrowLeft size={15} /> Dashboard</Link><span>/</span><strong>Katalog produk</strong></div>
     <section className="admin-page-heading"><div><div className="eyebrow">MANAJEMEN PRODUK</div><h1>Katalog NAGALA.</h1><p>Atur produk, harga, status, dan label yang tampil pada katalog pelanggan.</p></div><button className="button button-primary" onClick={openCreate}><Plus size={17} /> Tambah produk</button></section>
     <div className="admin-demo-alert"><strong>LIVE CATALOG</strong><span>Perubahan produk disimpan ke database dan langsung diperbarui di katalog pelanggan.</span></div>
-    {error && <p className="auth-error" role="alert">{error}</p>}
+    <AdminToast message={error} kind={toastKind} onClose={()=>setError("")}/>
     <section className="admin-stats-grid"><article className="admin-stat"><span>Total produk</span><strong>{products.length}</strong><small><Tag size={13} /> Semua kategori</small></article><article className="admin-stat"><span>Produk aktif</span><strong>{activeCount}</strong><small><Eye size={13} /> Ditampilkan pada katalog</small></article><article className="admin-stat"><span>Produk nonaktif</span><strong>{products.length-activeCount}</strong><small><EyeOff size={13} /> Disembunyikan</small></article></section>
     <section className="admin-table-panel"><div className="admin-table-heading"><div><h2>Daftar produk</h2><p>Kelola produk yang tampil di katalog Early Access.</p></div><label className="catalog-search admin-search"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari produk..." /></label></div>
       <div className="admin-product-list"><div className="admin-product-row admin-product-header"><span>PRODUK</span><span>KATEGORI</span><span>HARGA</span><span>STATUS</span><span>AKSI</span></div>
