@@ -9,15 +9,17 @@ import styles from "./cart-checkout.module.css";
 
 const CART_KEY = "nagala-cart-v1";
 type Cart = Record<string, number>;
+type PaymentMethod = {id:string;name:string;account_number:string;account_name:string;icon_class:string;instructions:string};
 function rupiah(value: number) { return new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(value); }
 
-export function CartCheckoutForm({ userId, email, defaultName, whatsappNumber, initialProductId }: {
+export function CartCheckoutForm({ userId, email, defaultName, whatsappNumber, initialProductId, paymentMethods }: {
   userId:string; email:string; defaultName:string; whatsappNumber:string; initialProductId?:string;
 }) {
   const [cart,setCart] = useState<Cart>({});
   const [products,setProducts] = useState<CatalogProduct[]>([]);
   const [name,setName] = useState(defaultName);
   const [phone,setPhone] = useState("");
+  const [selectedPayment,setSelectedPayment] = useState("");
   const [loading,setLoading] = useState(false);
   const [loadingProducts,setLoadingProducts] = useState(true);
   const [error,setError] = useState("");
@@ -41,6 +43,7 @@ export function CartCheckoutForm({ userId, email, defaultName, whatsappNumber, i
   useEffect(()=>{localStorage.setItem(CART_KEY,JSON.stringify(cart));},[cart]);
   const validCart=useMemo(()=>products.filter(p=>(cart[p.id]??0)>0),[products,cart]);
   const total=validCart.reduce((sum,p)=>sum+p.price*(cart[p.id]??0),0);
+  const activePayment=paymentMethods.find(method=>method.id===selectedPayment) ?? paymentMethods[0];
   const count=validCart.reduce((sum,p)=>sum+(cart[p.id]??0),0);
   function change(id:string,delta:number){setCart(current=>({...current,[id]:Math.max(0,Math.min(20,(current[id]??0)+delta))}));}
   function remove(id:string){setCart(current=>{const next={...current};delete next[id];return next;});}
@@ -76,7 +79,8 @@ export function CartCheckoutForm({ userId, email, defaultName, whatsappNumber, i
       "",
       "*TOTAL: "+rupiah(total)+"*",
       "",
-      "Mohon kirimkan instruksi pembayaran. Setelah membayar, saya akan mengirimkan bukti pembayaran melalui chat ini (screenshot/foto/file diperbolehkan)."
+      ...(activePayment?["Metode pembayaran: "+activePayment.name,"Nomor tujuan: "+activePayment.account_number,"Atas nama: "+activePayment.account_name]:[]),
+      "Mohon konfirmasi jika pembayaran sudah diterima. Saya akan mengirimkan bukti pembayaran melalui chat ini (screenshot/foto/file diperbolehkan)."
     ].join("\n");
     localStorage.removeItem(CART_KEY);
     window.location.assign("https://wa.me/"+whatsappNumber.replace(/\D/g,"")+"?text="+encodeURIComponent(message));
@@ -96,6 +100,7 @@ export function CartCheckoutForm({ userId, email, defaultName, whatsappNumber, i
     <section className={styles.summaryPanel}>
       <div className={styles.panelTitle}><ShieldCheck size={19}/><div><h2>Ringkasan checkout</h2><p>Akun: {email}</p></div></div>
       <form className={styles.form} onSubmit={submit}>
+        <section className={styles.paymentMethods}><div className={styles.paymentHeading}><strong>Metode pembayaran</strong><small>Pilih salah satu metode berikut</small></div>{paymentMethods.length===0?<p className={styles.noPayment}>Informasi pembayaran akan diberikan admin melalui WhatsApp.</p>:paymentMethods.map(method=><label className={styles.paymentOption} key={method.id}><input type="radio" name="payment-method" checked={(selectedPayment||paymentMethods[0]?.id)===method.id} onChange={()=>setSelectedPayment(method.id)}/><span className={styles.paymentIcon}><i className={method.icon_class} aria-hidden="true"/></span><span className={styles.paymentInfo}><strong>{method.name}</strong><b>{method.account_number}</b><small>a.n. {method.account_name}{method.instructions?" · "+method.instructions:""}</small></span></label>)}</section>
         <label>Nama lengkap<input value={name} onChange={e=>setName(e.target.value)} required minLength={2} maxLength={120} placeholder="Nama lengkap"/></label>
         <label>Nomor WhatsApp aktif<input value={phone} onChange={e=>setPhone(e.target.value)} required inputMode="tel" placeholder="08xxxxxxxxxx"/><small>Admin akan menghubungi nomor ini bila diperlukan.</small></label>
         <div className={styles.total}><span>Total pembayaran</span><strong>{rupiah(total)}</strong></div>
