@@ -20,6 +20,7 @@ export function CartCheckoutForm({ userId, email, defaultName, whatsappNumber, i
   const [name,setName] = useState(defaultName);
   const [phone,setPhone] = useState("");
   const [selectedPayment,setSelectedPayment] = useState("");
+  const [voucherCode,setVoucherCode] = useState("");
   const [loading,setLoading] = useState(false);
   const [loadingProducts,setLoadingProducts] = useState(true);
   const [error,setError] = useState("");
@@ -56,32 +57,32 @@ export function CartCheckoutForm({ userId, email, defaultName, whatsappNumber, i
     if(!whatsappNumber){setError("Kontak WhatsApp admin belum dikonfigurasi.");return;}
     setLoading(true);
     const supabase=createClient();
-    const {data:order,error:orderError}=await supabase.from("orders").insert({
-      user_id:userId,product_id:"MULTI",product_name:"Keranjang NAGALA",customer_name:name.trim(),
-      customer_phone:digits,amount:0,status:"WAITING_PAYMENT"
-    }).select("id,order_code").single();
-    if(orderError||!order){setError("Pesanan belum berhasil dibuat. Coba lagi.");setLoading(false);return;}
-    const lineItems=validCart.map(product=>({
-      order_id:order.id,product_id:product.id,product_name:product.name,category:product.category,
-      quantity:cart[product.id],unit_price:product.price,delivery_status:"PENDING"
-    }));
-    const {error:itemError}=await supabase.from("order_items").insert(lineItems);
-    if(itemError){setError("Rincian produk gagal disimpan. Hubungi admin dan sertakan nomor pesanan "+order.order_code+".");setLoading(false);return;}
+    const {data:orderResult,error:orderError}=await supabase.rpc("create_order_with_voucher",{
+      p_customer_name:name.trim(),
+      p_customer_phone:digits,
+      p_items:validCart.map(product=>({product_id:product.id,quantity:cart[product.id]})),
+      p_voucher_code:voucherCode.trim()||null
+    });
+    if(orderError||!orderResult){setError(orderError?.message??"Pesanan belum berhasil dibuat. Coba lagi.");setLoading(false);return;}
+    const order=orderResult as {id:string;order_code:string;subtotal:number;discount:number;total:number;voucher_code:string|null};
     const message=[
       "👋 Halo Admin NAGALA! Saya ingin melanjutkan pesanan.",
       "",
       "*RINCIAN PESANAN*",
       "Nomor Pesanan: "+order.order_code,
       "Nama: "+name.trim(),
+      "Email akun: "+email,
       "WhatsApp: "+digits,
       "",
       ...validCart.map((product,index)=>(index+1)+". "+product.name+" × "+cart[product.id]+" — "+rupiah(product.price*cart[product.id])),
       "",
-      "*TOTAL: "+rupiah(total)+"*",
+      "Subtotal: "+rupiah(order.subtotal),
+      ...(order.voucher_code?["Voucher: "+order.voucher_code,"Potongan: -"+rupiah(order.discount)]:[]),
+      "*TOTAL: "+rupiah(order.total)+"*",
       "",
       ...(activePayment?["Metode pembayaran: "+activePayment.name,"Nomor tujuan: "+activePayment.account_number,"Atas nama: "+activePayment.account_name]:[]),
       "Mohon konfirmasi jika pembayaran sudah diterima. Saya akan mengirimkan bukti pembayaran melalui chat ini (screenshot/foto/file diperbolehkan)."
-    ].join("\n");
+    ].join("\\n");
     localStorage.removeItem(CART_KEY);
     window.location.assign("https://wa.me/"+whatsappNumber.replace(/\D/g,"")+"?text="+encodeURIComponent(message));
   }
@@ -103,7 +104,9 @@ export function CartCheckoutForm({ userId, email, defaultName, whatsappNumber, i
         <section className={styles.paymentMethods}><div className={styles.paymentHeading}><strong>Metode pembayaran</strong><small>Pilih salah satu metode berikut</small></div>{paymentMethods.length===0?<p className={styles.noPayment}>Informasi pembayaran akan diberikan admin melalui WhatsApp.</p>:paymentMethods.map(method=><label className={styles.paymentOption} key={method.id}><input type="radio" name="payment-method" checked={(selectedPayment||paymentMethods[0]?.id)===method.id} onChange={()=>setSelectedPayment(method.id)}/><span className={styles.paymentIcon}><i className={method.icon_class} aria-hidden="true"/></span><span className={styles.paymentInfo}><strong>{method.name}</strong><b>{method.account_number}</b><small>a.n. {method.account_name}{method.instructions?" · "+method.instructions:""}</small></span></label>)}</section>
         <label>Nama lengkap<input value={name} onChange={e=>setName(e.target.value)} required minLength={2} maxLength={120} placeholder="Nama lengkap"/></label>
         <label>Nomor WhatsApp aktif<input value={phone} onChange={e=>setPhone(e.target.value)} required inputMode="tel" placeholder="08xxxxxxxxxx"/><small>Admin akan menghubungi nomor ini bila diperlukan.</small></label>
-        <div className={styles.total}><span>Total pembayaran</span><strong>{rupiah(total)}</strong></div>
+        <label>Kode voucher <span className={styles.optional}>Opsional</span><input value={voucherCode} onChange={e=>setVoucherCode(e.target.value.toUpperCase())} maxLength={40} placeholder="Masukkan kode voucher jika ada"/></label>
+        <p className={styles.voucherHint}>Punya kode promo? Masukkan untuk mendapatkan potongan harga.</p>
+        <div className={styles.total}><span>Total sebelum voucher</span><strong>{rupiah(total)}</strong></div>
         {error&&<p className={styles.error} role="alert">{error}</p>}
         <button type="submit" disabled={loading||validCart.length===0}>{loading?"Membuat pesanan...":<>Buat pesanan & WhatsApp <MessageCircle size={17}/></>}</button>
         <p className={styles.note}><ShieldCheck size={15}/> Pesanan tercatat di akunmu. Pembayaran diverifikasi manual oleh admin.</p>
