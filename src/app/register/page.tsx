@@ -1,12 +1,21 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowLeft, UserRoundPlus } from "lucide-react";
 import { EmailAuthForm } from "@/components/auth/email-auth-form";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
+import { createClient } from "@/lib/supabase/server";
+import { isAdminEmail } from "@/lib/auth/roles";
+
+export const dynamic = "force-dynamic";
 
 export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const params = await searchParams;
   const requestedNext = params.next ?? "/dashboard";
   const next = requestedNext.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : "/dashboard";
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (user) redirect(isAdminEmail(user.email) ? "/admin" : next);
+
   return <main className="site-shell auth-shell">
     <Link href="/" className="text-link auth-back"><ArrowLeft size={16} /> Kembali ke beranda</Link>
     <section className="auth-panel">
