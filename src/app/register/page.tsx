@@ -3,7 +3,10 @@ import { ArrowLeft, UserRoundPlus } from "lucide-react";
 import { EmailAuthForm } from "@/components/auth/email-auth-form";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 
-export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {\n  const params = await searchParams;\n  const requestedNext = params.next ?? "/dashboard";\n  const next = requestedNext.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : "/dashboard";
+export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const params = await searchParams;
+  const requestedNext = params.next ?? "/dashboard";
+  const next = requestedNext.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : "/dashboard";
   return <main className="site-shell auth-shell">
     <Link href="/" className="text-link auth-back"><ArrowLeft size={16} /> Kembali ke beranda</Link>
     <section className="auth-panel">
