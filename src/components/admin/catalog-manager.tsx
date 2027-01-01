@@ -18,25 +18,26 @@ export function AdminCatalogManager({ email }: { email: string }) {
   const [price, setPrice] = useState("7000");
   const [description, setDescription] = useState("");
   const [access, setAccess] = useState("Akses online 1 tahun setelah redeem");
+  const [badge, setBadge] = useState("Produk baru");
 
   const visible = useMemo(() => products.filter((product) => product.name.toLowerCase().includes(query.toLowerCase()) || product.id.toLowerCase().includes(query.toLowerCase())), [products, query]);
   const activeCount = products.filter((product) => product.active).length;
 
   function openCreate() {
-    setEditing(null); setName(""); setCategory("Tryout Online"); setPrice("7000"); setDescription(""); setAccess("Akses online 1 tahun setelah redeem"); setShowForm(true);
+    setEditing(null); setName(""); setCategory("Tryout Online"); setPrice("7000"); setDescription(""); setAccess("Akses online 1 tahun setelah redeem"); setBadge("Produk baru"); setShowForm(true);
   }
   function openEdit(product: CatalogProduct) {
-    setEditing(product.id); setName(product.name); setCategory(product.category); setPrice(String(product.price)); setDescription(product.description); setAccess(product.access); setShowForm(true);
+    setEditing(product.id); setName(product.name); setCategory(product.category); setPrice(String(product.price)); setDescription(product.description); setAccess(product.access); setBadge(product.featured ? product.badge : "Tidak ada label"); setShowForm(true);
   }
   function saveProduct(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const parsedPrice = Number(price);
     if (!name.trim() || !description.trim() || !Number.isFinite(parsedPrice) || parsedPrice < 0) return;
     if (editing) {
-      setProducts((items) => items.map((item) => item.id === editing ? { ...item, name: name.trim(), category, price: parsedPrice, description: description.trim(), access } : item));
+      setProducts((items) => items.map((item) => item.id === editing ? { ...item, name: name.trim(), category, price: parsedPrice, description: description.trim(), access, badge: badge === "Tidak ada label" ? "" : badge, featured: badge !== "Tidak ada label" } : item));
     } else {
       const id = `NG-DEMO-${String(Date.now()).slice(-5)}`;
-      setProducts((items) => [{ id, name: name.trim(), category, price: parsedPrice, description: description.trim(), access, badge: "Produk baru", active: true }, ...items]);
+      setProducts((items) => [{ id, name: name.trim(), category, price: parsedPrice, description: description.trim(), access, badge: badge === "Tidak ada label" ? "" : badge, featured: badge !== "Tidak ada label", active: true }, ...items]);
     }
     setShowForm(false);
   }
@@ -59,6 +60,6 @@ export function AdminCatalogManager({ email }: { email: string }) {
       {visible.length === 0 && <div className="admin-no-results">Tidak ada produk yang cocok dengan pencarian.</div>}</div>
     </section>
     <div className="admin-bottom-link"><Link href="/catalog" target="_blank"><LayoutDashboard size={15} /> Lihat katalog customer <span>↗</span></Link></div>
-    {showForm && <div className="admin-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowForm(false); }}><section className="admin-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title"><div className="admin-modal-heading"><div><span className="eyebrow">{editing ? "PERBARUI PRODUK" : "PRODUK BARU"}</span><h2 id="product-modal-title">{editing ? "Edit produk" : "Tambah produk"}</h2></div><button className="modal-close" onClick={() => setShowForm(false)} aria-label="Tutup"><X size={19} /></button></div><form onSubmit={saveProduct} className="admin-product-form"><label>Nama produk<input value={name} onChange={(e) => setName(e.target.value)} required placeholder="Contoh: Tryout UTBK Paket 1" /></label><div className="admin-form-two"><label>Kategori<select value={category} onChange={(e) => { const next=e.target.value as CatalogCategory; setCategory(next); setAccess(next === "PDF Latihan" ? "Dikirim admin melalui WhatsApp" : "Akses online 1 tahun setelah redeem"); }}><option>Tryout Online</option><option>PDF Latihan</option><option>Paket Bundel</option></select></label><label>Harga demo (Rp)<input type="number" min="0" step="500" value={price} onChange={(e) => setPrice(e.target.value)} required /></label></div><label>Deskripsi<textarea value={description} onChange={(e) => setDescription(e.target.value)} required rows={3} placeholder="Jelaskan isi dan manfaat produk..." /></label><label>Keterangan akses<input value={access} onChange={(e) => setAccess(e.target.value)} required /></label><div className="admin-form-actions"><button type="button" className="button button-outline" onClick={() => setShowForm(false)}>Batal</button><button type="submit" className="button button-primary">{editing ? "Simpan perubahan" : "Tambahkan produk"}</button></div></form></section></div>}
+    {showForm && <div className="admin-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowForm(false); }}><section className="admin-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title"><div className="admin-modal-heading"><div><span className="eyebrow">{editing ? "PERBARUI PRODUK" : "PRODUK BARU"}</span><h2 id="product-modal-title">{editing ? "Edit produk" : "Tambah produk"}</h2></div><button className="modal-close" onClick={() => setShowForm(false)} aria-label="Tutup"><X size={19} /></button></div><form onSubmit={saveProduct} className="admin-product-form"><label>Nama produk<input value={name} onChange={(e) => setName(e.target.value)} required placeholder="Contoh: Tryout UTBK Paket 1" /></label><div className="admin-form-two"><label>Kategori<select value={category} onChange={(e) => { const next=e.target.value as CatalogCategory; setCategory(next); setAccess(next === "PDF Latihan" ? "Dikirim admin melalui WhatsApp" : "Akses online 1 tahun setelah redeem"); }}><option>Tryout Online</option><option>PDF Latihan</option><option>Paket Bundel</option></select></label><label>Harga demo (Rp)<input type="number" min="0" step="500" value={price} onChange={(e) => setPrice(e.target.value)} required /></label></div><label>Deskripsi<textarea value={description} onChange={(e) => setDescription(e.target.value)} required rows={3} placeholder="Jelaskan isi dan manfaat produk..." /></label><label>Keterangan akses<input value={access} onChange={(e) => setAccess(e.target.value)} required /></label><label>Label produk<select value={badge} onChange={(e) => setBadge(e.target.value)}><option>Bestseller</option><option>Pilihan Terbaik</option><option>Early Access</option><option>Produk baru</option><option>Tidak ada label</option></select></label><div className="admin-form-actions"><button type="button" className="button button-outline" onClick={() => setShowForm(false)}>Batal</button><button type="submit" className="button button-primary">{editing ? "Simpan perubahan" : "Tambahkan produk"}</button></div></form></section></div>}
   </main>;
 }
