@@ -63,7 +63,7 @@ export function CartCheckoutForm({ userId, email, defaultName, whatsappNumber, i
       quantity:cart[product.id],unit_price:product.price,delivery_status:"PENDING"
     }));
     const {error:itemError}=await supabase.from("order_items").insert(lineItems);
-    if(itemError){setError("Rincian produk gagal disimpan. Hubungi admin dan sertakan nomor pesanan "+order.order_code+"."");setLoading(false);return;}
+    if(itemError){setError("Rincian produk gagal disimpan. Hubungi admin dan sertakan nomor pesanan "+order.order_code+".");setLoading(false);return;}
     const message=[
       "👋 Halo Admin NAGALA! Saya ingin melanjutkan pesanan.",
       "",
