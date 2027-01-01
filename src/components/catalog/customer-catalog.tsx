@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, BookOpen, Clock3, FileText, GraduationCap, Search, ShoppingBag, Sparkles, Check } from "lucide-react";
 import type { CatalogCategory, CatalogProduct } from "@/lib/catalog/demo-products";
 import styles from "./customer-catalog.module.css";
+import { createClient } from "@/lib/supabase/client";
 
 const categories = ["Semua", "Tryout Online", "PDF Latihan", "Paket Bundel"] as const;
 const icons = { "Tryout Online": GraduationCap, "PDF Latihan": FileText, "Paket Bundel": BookOpen };
@@ -24,7 +25,7 @@ export function CustomerCatalog({ initialProducts }: { initialProducts: CatalogP
   useEffect(() => {
     try { setCart(JSON.parse(localStorage.getItem(CART_KEY) || "{}") as Cart); } catch { setCart({}); }
     setReady(true);
-    import("@/lib/supabase/client").then(({createClient})=>createClient().rpc("get_catalog_voucher_promotions").then(({data})=>setPromotions((data??[]) as Promotion[])));
+    void createClient().rpc("get_catalog_voucher_promotions").then(({data})=>setPromotions((data??[]) as Promotion[]));
   }, []);
   useEffect(() => { if (ready) localStorage.setItem(CART_KEY, JSON.stringify(cart)); }, [cart, ready]);
 
