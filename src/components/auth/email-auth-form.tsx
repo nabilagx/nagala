@@ -30,14 +30,10 @@ export function EmailAuthForm({ mode, next = "/dashboard" }: { mode: Mode; next?
       const { data, error: authError } = await supabase.auth.signUp({
         email: email.trim(),
         password,
-        options: {
-          emailRedirectTo,
-          data: { full_name: fullName.trim() },
-        },
+        options: { emailRedirectTo, data: { full_name: fullName.trim() } },
       });
-      if (authError) {
-        setError(authError.message);
-      } else if (data.session) {
+      if (authError) setError(authError.message);
+      else if (data.session) {
         router.replace(next);
         router.refresh();
       } else {
@@ -53,7 +49,7 @@ export function EmailAuthForm({ mode, next = "/dashboard" }: { mode: Mode; next?
           ? "Email kamu belum diverifikasi. Buka email konfirmasi terlebih dahulu."
           : "Email atau password belum sesuai. Periksa kembali lalu coba lagi.");
       } else if (data.user) {
-        router.replace("/dashboard");
+        router.replace(next);
         router.refresh();
       }
     }
