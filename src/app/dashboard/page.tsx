@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, BookOpen, ClipboardList, UserRound, Wallet } from "lucide-react";
+import {
+  ArrowRight, BookOpen, BookmarkCheck, CalendarDays, ChartNoAxesCombined,
+  Flame, GraduationCap, LockKeyhole, Sparkles, Target, Trophy, Zap,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -11,10 +14,109 @@ export default async function StudentDashboard() {
   if (!user) redirect("/login");
 
   const displayName = user.user_metadata.full_name ?? user.user_metadata.name ?? "Teman NAGALA";
-  return <main className="site-shell student-shell">
-    <header className="catalog-topbar"><Link href="/" className="brand"><img className="brand-logo" src="https://imgur.com/y9vt6v8.png" alt="NAGALA" /><span className="brand-name">NAGALA<span>.</span><small>EDUCATION</small></span></Link><div className="catalog-nav"><Link href="/catalog">Katalog</Link><form action="/auth/sign-out" method="post"><button className="admin-logout" type="submit">Keluar</button></form></div></header>
-    <section className="student-welcome"><div><div className="eyebrow">STUDENT SPACE</div><h1>Halo, {displayName.split(" ")[0]}.</h1><p>Selamat datang kembali. Yuk, lanjutkan langkah belajarmu hari ini.</p><span className="student-email">{user.email}</span></div><div className="student-welcome-mark"><BookOpen size={42} strokeWidth={1.3} /></div></section>
-    <section className="student-shortcuts"><Link href="/catalog" className="student-shortcut"><span className="shortcut-icon"><BookOpen size={20} /></span><span><strong>Jelajahi katalog</strong><small>Temukan tryout dan latihan PDF</small></span><ArrowRight size={17} /></Link><article className="student-shortcut disabled"><span className="shortcut-icon"><ClipboardList size={20} /></span><span><strong>Riwayat pesanan</strong><small>Segera hadir setelah checkout aktif</small></span><span className="coming-soon">SEGERA</span></article><article className="student-shortcut disabled"><span className="shortcut-icon"><Wallet size={20} /></span><span><strong>Akses & voucher saya</strong><small>Voucher tryout dan produk digital</small></span><span className="coming-soon">SEGERA</span></article><article className="student-shortcut disabled"><span className="shortcut-icon"><UserRound size={20} /></span><span><strong>Profil pelanggan</strong><small>Lengkapi data untuk pemesanan</small></span><span className="coming-soon">SEGERA</span></article></section>
-    <div className="student-note"><strong>Catatan pengembangan</strong><p>Halaman ini sudah terhubung ke akun login. Riwayat, profil, pembayaran, dan voucher akan diaktifkan setelah struktur pesanan dan database disiapkan.</p></div>
-  </main>;
+  const firstName = displayName.trim().split(/\s+/)[0] || "Teman";
+  const initial = firstName.charAt(0).toUpperCase();
+
+  return (
+    <main className="site-shell student-shell">
+      <header className="catalog-topbar student-topbar">
+        <Link href="/" className="brand" aria-label="NAGALA Education beranda">
+          <img className="brand-logo" src="https://imgur.com/y9vt6v8.png" alt="" />
+          <span className="brand-name">NAGALA<span>.</span><small>EDUCATION</small></span>
+        </Link>
+        <nav className="catalog-nav" aria-label="Navigasi siswa">
+          <Link href="/catalog">Katalog belajar</Link>
+          <Link href="/dashboard" className="student-nav-active">Dashboard</Link>
+          <form action="/auth/sign-out" method="post"><button className="admin-logout" type="submit">Keluar</button></form>
+        </nav>
+      </header>
+
+      <section className="student-hero">
+        <div className="student-hero-pattern" aria-hidden="true" />
+        <div className="student-hero-copy">
+          <div className="student-hero-kicker"><Sparkles size={14} /> RUANG BELAJAR NAGALA</div>
+          <h1>Setiap langkah kecil,<br /><em>membawa kamu lebih dekat.</em></h1>
+          <p>Belajar dengan ritmemu. Latihan sedikit demi sedikit, lalu lihat kemampuanmu berkembang.</p>
+        </div>
+        <div className="student-hero-art" aria-hidden="true">
+          <div className="student-art-orbit orbit-a" />
+          <div className="student-art-orbit orbit-b" />
+          <div className="student-art-book"><BookOpen size={62} strokeWidth={1.2} /></div>
+          <span className="student-art-star star-a">✦</span><span className="student-art-star star-b">✧</span>
+          <span className="student-art-pill">LEARN · GROW · SHINE</span>
+        </div>
+      </section>
+
+      <section className="student-progress-card" aria-label="Ringkasan belajar">
+        <div className="student-profile-block">
+          <div className="student-avatar">{initial}</div>
+          <div className="student-profile-copy">
+            <span className="student-overline">SELAMAT DATANG KEMBALI</span>
+            <h2>{firstName}!</h2>
+            <p>{user.email}</p>
+          </div>
+          <span className="student-member-chip"><GraduationCap size={14} /> Siswa NAGALA</span>
+        </div>
+        <div className="student-progress-divider" />
+        <div className="student-goal-block">
+          <div className="student-goal-heading">
+            <span><Target size={17} /> Target latihan harian</span>
+            <strong>0 <small>/ 60 soal</small></strong>
+          </div>
+          <div className="student-goal-track"><span /></div>
+          <p>Mulai latihan pertamamu hari ini. Satu soal pun tetap sebuah kemajuan.</p>
+        </div>
+        <div className="student-xp-block">
+          <div className="student-xp-icon"><Zap size={19} fill="currentColor" /></div>
+          <div><span>POIN BELAJAR</span><strong>0 <small>XP</small></strong><p>Kumpulkan dari latihan</p></div>
+        </div>
+      </section>
+
+      <section className="student-dashboard-content">
+        <div className="student-section-heading">
+          <div><span className="student-section-kicker">PERJALANANMU</span><h2>Belajar hari ini</h2></div>
+          <span className="student-date-chip"><CalendarDays size={14} /> Mulai kapan saja</span>
+        </div>
+
+        <div className="student-stat-grid">
+          <article className="student-stat-card">
+            <span className="student-stat-icon stat-icon-orange"><BookOpen size={19} /></span>
+            <div><span>Soal dikerjakan</span><strong>0</strong><small>Belum ada aktivitas latihan</small></div>
+          </article>
+          <article className="student-stat-card">
+            <span className="student-stat-icon stat-icon-red"><ChartNoAxesCombined size={19} /></span>
+            <div><span>Akurasi jawaban</span><strong>—</strong><small>Nilai muncul setelah latihan</small></div>
+          </article>
+          <article className="student-stat-card">
+            <span className="student-stat-icon stat-icon-gold"><Flame size={19} /></span>
+            <div><span>Streak belajar</span><strong>0 <small>hari</small></strong><small>Bangun kebiasaan belajarmu</small></div>
+          </article>
+        </div>
+
+        <div className="student-main-grid">
+          <section className="student-start-card">
+            <div className="student-start-decoration"><BookOpen size={86} strokeWidth={1} /></div>
+            <span className="student-section-kicker">LANGKAH PERTAMAMU</span>
+            <h3>Siap mengasah<br />kemampuan?</h3>
+            <p>Pilih latihan atau paket tryout yang sesuai dengan kebutuhan belajarmu.</p>
+            <Link href="/catalog" className="student-start-button">Jelajahi katalog <ArrowRight size={17} /></Link>
+          </section>
+          <section className="student-quick-panel">
+            <div className="student-quick-heading"><h3>Akses cepat</h3><span>RUANG SISWA</span></div>
+            <Link href="/catalog" className="student-quick-link">
+              <span className="student-quick-icon"><BookOpen size={18} /></span><span><strong>Katalog latihan</strong><small>Tryout dan latihan PDF</small></span><ArrowRight size={16} />
+            </Link>
+            <div className="student-quick-link is-coming">
+              <span className="student-quick-icon"><BookmarkCheck size={18} /></span><span><strong>Riwayat pesanan</strong><small>Rekap pembelianmu</small></span><span className="student-coming-label"><LockKeyhole size={11} /> Segera</span>
+            </div>
+            <div className="student-quick-link is-coming">
+              <span className="student-quick-icon"><Trophy size={18} /></span><span><strong>Peringkat belajar</strong><small>Leaderboard NAGALA</small></span><span className="student-coming-label"><LockKeyhole size={11} /> Segera</span>
+            </div>
+          </section>
+        </div>
+
+        <div className="student-encouragement"><Sparkles size={17} /><p><strong>Ingat, progres bukan perlombaan.</strong> Konsisten belajar dan berani mencoba adalah pencapaian yang layak dirayakan.</p></div>
+      </section>
+    </main>
+  );
 }
