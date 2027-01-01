@@ -2,20 +2,22 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, ShoppingBag } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { demoProducts } from "@/lib/catalog/demo-products";
 import { CheckoutForm } from "@/components/catalog/checkout-form";
+import type { CatalogProduct } from "@/lib/catalog/demo-products";
 
 export const dynamic = "force-dynamic";
 
 export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ product?: string }> }) {
   const params = await searchParams;
-  const product = demoProducts.find((item) => item.id === params.product && item.active);
-  if (!product) redirect("/catalog");
+  if (!params.product) redirect("/catalog");
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect(`/login?next=${encodeURIComponent(`/checkout?product=${product.id}`)}`);
+  if (!user) redirect(`/login?next=${encodeURIComponent(`/checkout?product=${params.product}`)}`);
 
+  const { data } = await supabase.from("catalog_products").select("*").eq("id", params.product).eq("active", true).maybeSingle();
+  if (!data) redirect("/catalog");
+  const product = data as CatalogProduct;
   const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "";
   const defaultName = String(user.user_metadata?.full_name ?? user.user_metadata?.name ?? "");
 
