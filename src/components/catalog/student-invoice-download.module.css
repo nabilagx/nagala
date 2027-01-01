@@ -1,0 +1,1 @@
+.button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;margin-top:12px;padding:0 12px;border:1px solid var(--line);border-radius:7px;background:var(--background);color:var(--brand);font:700 11px var(--font-plus-jakarta),sans-serif;cursor:pointer}.button:hover{background:var(--brand);color:#fff}
