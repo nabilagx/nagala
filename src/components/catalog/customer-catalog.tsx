@@ -9,6 +9,7 @@ import styles from "./customer-catalog.module.css";
 const categories = ["Semua", "Tryout Online", "PDF Latihan", "Paket Bundel"] as const;
 const icons = { "Tryout Online": GraduationCap, "PDF Latihan": FileText, "Paket Bundel": BookOpen };
 type Cart = Record<string, number>;
+type Promotion={product_id:string;code:string;discount_type:"PERCENT"|"FIXED";discount_value:number;usage_remaining:number|null};
 const CART_KEY = "nagala-cart-v1";
 function rupiah(value: number) {
   return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
@@ -18,10 +19,12 @@ export function CustomerCatalog({ initialProducts }: { initialProducts: CatalogP
   const [category, setCategory] = useState<(typeof categories)[number]>("Semua");
   const [search, setSearch] = useState("");
   const [cart, setCart] = useState<Cart>({});
+  const [promotions,setPromotions]=useState<Promotion[]>([]);
   const [ready, setReady] = useState(false);
   useEffect(() => {
     try { setCart(JSON.parse(localStorage.getItem(CART_KEY) || "{}") as Cart); } catch { setCart({}); }
     setReady(true);
+    import("@/lib/supabase/client").then(({createClient})=>createClient().rpc("get_catalog_voucher_promotions").then(({data})=>setPromotions((data??[]) as Promotion[])));
   }, []);
   useEffect(() => { if (ready) localStorage.setItem(CART_KEY, JSON.stringify(cart)); }, [cart, ready]);
 
@@ -54,7 +57,7 @@ export function CustomerCatalog({ initialProducts }: { initialProducts: CatalogP
           const quantity = cart[product.id] ?? 0;
           return <article className="product-card" key={product.id}>
             <div className="product-visual"><div className="product-visual-top"><span>{product.category}</span><span className="product-spark"><Sparkles size={16} /></span></div><div className="product-visual-icon"><Icon size={35} strokeWidth={1.5} /></div><div className="product-code">{product.id}</div></div>
-            <div className="product-content"><div className="product-badges">{product.featured && <span className="product-featured">{product.badge}</span>}<span className="product-type">{product.category}</span></div>
+            <div className="product-content"><div className="product-badges">{product.featured && <span className="product-featured">{product.badge}</span>}<span className="product-type">{product.category}</span>{promotions.filter(p=>p.product_id===product.id).map(p=><span className={styles.promoBadge} key={p.code}>{p.discount_type==="PERCENT"?p.discount_value+"% OFF":"DISKON "+rupiah(p.discount_value)} · {p.code}</span>)}</div>
               <h2>{product.name}</h2><p>{product.description}</p><div className="product-access"><Clock3 size={14} />{product.access}</div>
               <div className="product-card-bottom"><div><small>Harga</small><strong>{rupiah(product.price)}</strong></div><button type="button" className={styles.addButton} onClick={() => add(product.id)}>{quantity > 0 ? <><Check size={15}/> Ditambahkan ({quantity})</> : <><ShoppingBag size={15}/> Masukkan keranjang</>}</button></div>
             </div>
