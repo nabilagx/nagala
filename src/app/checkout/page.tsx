@@ -17,7 +17,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
   const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "";
   const defaultName = String(user.user_metadata?.full_name ?? user.user_metadata?.name ?? "");
   return <main className="site-shell checkout-shell">
-    <header className="checkout-topbar"><Link href="/catalog" className="text-link"><ArrowLeft size={16}/> Kembali ke katalog</Link><span className="checkout-step">NAGALA <b>·</b> CHECKOUT</span></header>
+    <header className="checkout-topbar"><div style={{display:"flex",alignItems:"center",gap:16}}><Link href="/catalog" className="text-link"><ArrowLeft size={16}/> Kembali ke katalog</Link><Link href="/dashboard" className="text-link">Dashboard saya</Link></div><span className="checkout-step">NAGALA <b>·</b> CHECKOUT</span></header>
     <section className="checkout-heading"><div className="eyebrow">EARLY ACCESS ORDER</div><h1>Keranjang belanjamu.</h1><p>Periksa produk pilihanmu. Semua produk akan dibuat dalam satu nomor pesanan.</p></section>
     <CartCheckoutForm userId={user.id} email={user.email ?? ""} defaultName={defaultName} whatsappNumber={whatsappNumber} initialProductId={params.product}/>
     <p className="checkout-footnote">Admin akan memberikan instruksi pembayaran melalui WhatsApp. Bukti pembayaran bebas format—screenshot, foto struk, atau file—dapat dikirim langsung melalui chat.</p>
