@@ -3,7 +3,7 @@ import { ArrowLeft, UserRoundPlus } from "lucide-react";
 import { EmailAuthForm } from "@/components/auth/email-auth-form";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 
-export default function RegisterPage() {
+export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {\n  const params = await searchParams;\n  const requestedNext = params.next ?? "/dashboard";\n  const next = requestedNext.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : "/dashboard";
   return <main className="site-shell auth-shell">
     <Link href="/" className="text-link auth-back"><ArrowLeft size={16} /> Kembali ke beranda</Link>
     <section className="auth-panel">
@@ -11,9 +11,9 @@ export default function RegisterPage() {
       <div className="eyebrow auth-eyebrow">GABUNG NAGALA</div>
       <h1>Buat akunmu.</h1>
       <p className="hero-description">Satu akun untuk mengakses latihan, tryout, dan perjalanan belajarmu.</p>
-      <EmailAuthForm mode="register" />
+      <EmailAuthForm mode="register" next={next} />
       <div className="auth-divider"><span>atau daftar dengan</span></div>
-      <GoogleSignInButton />
+      <GoogleSignInButton next={next} />
       <p className="app-meta auth-legal">Dengan mendaftar, kamu menyetujui penggunaan akun untuk mengakses layanan NAGALA Education.</p>
     </section>
   </main>;
