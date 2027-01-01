@@ -1,0 +1,6 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { LayoutDashboard, Package, ClipboardList, Users, CreditCard, ExternalLink } from "lucide-react";
+const items=[{href:"/admin",label:"Dashboard",icon:LayoutDashboard},{href:"/admin/catalog",label:"Katalog produk",icon:Package},{href:"/admin/orders",label:"Pesanan",icon:ClipboardList},{href:"/admin/customers",label:"Data pelanggan",icon:Users},{href:"/admin/payment-methods",label:"Pembayaran",icon:CreditCard}];
+export function AdminSidebar(){const pathname=usePathname();return <aside className="admin-sidebar"><Link href="/admin" className="admin-sidebar-brand"><img src="https://imgur.com/y9vt6v8.png" alt="NAGALA"/><span>NAGALA<small>ADMIN PANEL</small></span></Link><div className="admin-sidebar-label">WORKSPACE</div><nav>{items.map(item=>{const Icon=item.icon;const active=item.href==="/admin"?pathname==="/admin":pathname.startsWith(item.href);return <Link key={item.href} href={item.href} className={active?"admin-side-link active":"admin-side-link"}><Icon size={19}/><span>{item.label}</span></Link>;})}</nav><div className="admin-sidebar-bottom"><Link href="/" target="_blank"><ExternalLink size={16}/> Lihat website</Link><span> NAGALA Education · Admin</span></div></aside>}
