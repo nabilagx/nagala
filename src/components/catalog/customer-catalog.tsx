@@ -35,7 +35,7 @@ export function CustomerCatalog() {
         </div>
         <div className="catalog-hero-note"><Sparkles size={19} /><span><strong>Small steps, big progress.</strong><small>Mulai dari satu latihan hari ini.</small></span></div>
       </section>
-      <div className="demo-notice"><span>DEMO KATALOG</span> Produk dan harga di halaman ini masih contoh untuk review tampilan, belum menjadi penawaran atau transaksi aktif.</div>
+      <div className="demo-notice"><span>EARLY ACCESS</span> Pilih produk untuk melanjutkan checkout. Pembayaran dan pengiriman dikonfirmasi langsung oleh admin NAGALA.</div>
       <section className="catalog-toolbar">
         <div className="category-tabs" role="tablist" aria-label="Kategori produk">
           {categories.map((item) => <button key={item} type="button" className={category === item ? "category-tab active" : "category-tab"} onClick={() => setCategory(item)}>{item}</button>)}
@@ -55,7 +55,7 @@ export function CustomerCatalog() {
               <div className="product-badges">{product.featured && <span className="product-featured">{product.badge}</span>}<span className="product-type">{product.category}</span></div>
               <h2>{product.name}</h2><p>{product.description}</p>
               <div className="product-access"><Clock3 size={14} />{product.access}</div>
-              <div className="product-card-bottom"><div><small>Harga demo</small><strong>{rupiah(product.price)}</strong></div><Link href="/login?next=%2Fcatalog" className="product-buy">Pilih produk <ArrowRight size={15} /></Link></div>
+              <div className="product-card-bottom"><div><small>Harga demo</small><strong>{rupiah(product.price)}</strong></div><Link href={`/checkout?product=${encodeURIComponent(product.id)}`} className="product-buy">Pilih produk <ArrowRight size={15} /></Link></div>
             </div>
           </article>;
         })}
