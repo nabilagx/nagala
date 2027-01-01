@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, Check, Clock3, FileText, GraduationCap, Search, ShoppingBag, Sparkles } from "lucide-react";
-import { demoProducts, type CatalogCategory } from "@/lib/catalog/demo-products";
+import type { CatalogCategory, CatalogProduct } from "@/lib/catalog/demo-products";
 
 const categories = ["Semua", "Tryout Online", "PDF Latihan", "Paket Bundel"] as const;
 const icons = { "Tryout Online": GraduationCap, "PDF Latihan": FileText, "Paket Bundel": BookOpen };
@@ -12,14 +12,14 @@ function rupiah(value: number) {
   return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
 }
 
-export function CustomerCatalog() {
+export function CustomerCatalog({ initialProducts }: { initialProducts: CatalogProduct[] }) {
   const [category, setCategory] = useState<(typeof categories)[number]>("Semua");
   const [search, setSearch] = useState("");
-  const products = useMemo(() => demoProducts.filter((product) =>
+  const products = useMemo(() => initialProducts.filter((product) =>
     product.active &&
     (category === "Semua" || product.category === category) &&
     (product.name.toLowerCase().includes(search.toLowerCase()) || product.description.toLowerCase().includes(search.toLowerCase()))
-  ), [category, search]);
+  ), [initialProducts, category, search]);
 
   return (
     <main className="site-shell catalog-shell">
@@ -55,7 +55,7 @@ export function CustomerCatalog() {
               <div className="product-badges">{product.featured && <span className="product-featured">{product.badge}</span>}<span className="product-type">{product.category}</span></div>
               <h2>{product.name}</h2><p>{product.description}</p>
               <div className="product-access"><Clock3 size={14} />{product.access}</div>
-              <div className="product-card-bottom"><div><small>Harga demo</small><strong>{rupiah(product.price)}</strong></div><Link href={`/checkout?product=${encodeURIComponent(product.id)}`} className="product-buy">Pilih produk <ArrowRight size={15} /></Link></div>
+              <div className="product-card-bottom"><div><small>Harga</small><strong>{rupiah(product.price)}</strong></div><Link href={`/checkout?product=${encodeURIComponent(product.id)}`} className="product-buy">Pilih produk <ArrowRight size={15} /></Link></div>
             </div>
           </article>;
         })}
