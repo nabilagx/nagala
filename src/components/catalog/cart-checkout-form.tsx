@@ -56,19 +56,19 @@ export function CartCheckoutForm({ userId, email, defaultName, whatsappNumber, i
     const {data:order,error:orderError}=await supabase.from("orders").insert({
       user_id:userId,product_id:"MULTI",product_name:"Keranjang NAGALA",customer_name:name.trim(),
       customer_phone:digits,amount:0,status:"WAITING_PAYMENT"
-    }).select("id").single();
+    }).select("id,order_code").single();
     if(orderError||!order){setError("Pesanan belum berhasil dibuat. Coba lagi.");setLoading(false);return;}
     const lineItems=validCart.map(product=>({
       order_id:order.id,product_id:product.id,product_name:product.name,category:product.category,
       quantity:cart[product.id],unit_price:product.price,delivery_status:"PENDING"
     }));
     const {error:itemError}=await supabase.from("order_items").insert(lineItems);
-    if(itemError){setError("Rincian produk gagal disimpan. Hubungi admin dan sertakan nomor pesanan "+order.id+".");setLoading(false);return;}
+    if(itemError){setError("Rincian produk gagal disimpan. Hubungi admin dan sertakan nomor pesanan "+order.order_code+"."");setLoading(false);return;}
     const message=[
       "👋 Halo Admin NAGALA! Saya ingin melanjutkan pesanan.",
       "",
       "*RINCIAN PESANAN*",
-      "Nomor Pesanan: "+order.id,
+      "Nomor Pesanan: "+order.order_code,
       "Nama: "+name.trim(),
       "WhatsApp: "+digits,
       "",
