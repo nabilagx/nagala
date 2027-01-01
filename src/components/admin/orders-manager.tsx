@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, MessageCircle, RefreshCw, PackageCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import styles from "./orders-manager.module.css";
+import { AdminToast } from "./admin-toast";
 
 type Item = { id:string; product_name:string; category:string; quantity:number; unit_price:number; delivery_status:string };
 type Order = { id:string; order_code:string; user_id:string; product_name:string; customer_name:string; customer_phone:string; amount:number; status:string; created_at:string; order_items:Item[] };
@@ -18,7 +19,7 @@ export function AdminOrdersManager({email}:{email:string}){
   const [orders,setOrders]=useState<Order[]>([]);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
-  const [saving,setSaving]=useState<string|null>(null);
+  const [saving,setSaving]=useState<string|null>(null);\n  const [toastKind,setToastKind]=useState<"success"|"error">("success");
   async function load(){
     setLoading(true);setError("");
     const supabase=createClient();
@@ -82,7 +83,7 @@ export function AdminOrdersManager({email}:{email:string}){
     <div className="admin-breadcrumb"><Link href="/admin"><ArrowLeft size={15}/> Dashboard</Link><span>/</span><strong>Pesanan</strong></div>
     <section className="admin-page-heading"><div><div className="eyebrow">ORDER MANAGEMENT</div><h1>Pesanan pelanggan.</h1><p>Verifikasi pembayaran dan tandai pengiriman untuk setiap produk secara terpisah.</p></div><button className="button button-outline" onClick={()=>void load()}><RefreshCw size={16}/> Muat ulang</button></section>
     <div className="admin-demo-alert"><strong>ALUR MANUAL</strong><span>Periksa bukti pembayaran yang dikirim pelanggan melalui WhatsApp. Setelah valid, ubah status pembayaran. Tandai PDF atau akses website setelah benar-benar dikirim/diaktifkan.</span></div>
-    {error&&<p className="auth-error" role="alert">{error}</p>}
+    <AdminToast message={error} kind={toastKind} onClose={()=>setError("")}/>
     <section className="admin-table-panel"><div className="admin-table-heading"><div><h2>Daftar pesanan</h2><p>{orders.length} pesanan tercatat</p></div></div>
       {loading?<div className="admin-no-results">Memuat pesanan...</div>:orders.length===0?<div className="admin-no-results">Belum ada pesanan masuk.</div>:<div className="admin-order-list">
         {orders.map(order=><article className="admin-order-card" key={order.id}>
