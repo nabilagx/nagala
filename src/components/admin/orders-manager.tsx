@@ -19,7 +19,8 @@ export function AdminOrdersManager({email}:{email:string}){
   const [orders,setOrders]=useState<Order[]>([]);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
-  const [saving,setSaving]=useState<string|null>(null);\n  const [toastKind,setToastKind]=useState<"success"|"error">("success");
+  const [saving,setSaving]=useState<string|null>(null);
+  const [toastKind,setToastKind]=useState<"success"|"error">("success");
   async function load(){
     setLoading(true);setError("");
     const supabase=createClient();
