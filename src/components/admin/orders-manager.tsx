@@ -68,7 +68,8 @@ export function AdminOrdersManager({email}:{email:string}){
     ctx.fillStyle="#292522";ctx.font="700 22px Arial";ctx.fillText("Informasi pelanggan",70,245);
     ctx.font="500 19px Arial";ctx.fillText("Nama: "+order.customer_name,70,285);
     ctx.fillText("WhatsApp: "+order.customer_phone,70,318);
-    ctx.fillText("Tanggal: "+new Date(order.created_at).toLocaleString("id-ID"),70,351);\n    if(order.voucher_code){ctx.fillText("Voucher: "+order.voucher_code+" · Potongan: "+money(order.discount_amount??0),70,382);}
+    ctx.fillText("Tanggal: "+new Date(order.created_at).toLocaleString("id-ID"),70,351);
+    if(order.voucher_code){ctx.fillText("Voucher: "+order.voucher_code+" · Potongan: "+money(order.discount_amount??0),70,382);}
     let y=order.voucher_code?445:415;
     ctx.font="700 20px Arial";ctx.fillText("Rincian produk",70,y);y+=38;
     (order.order_items??[]).forEach((item,index)=>{
@@ -90,7 +91,8 @@ export function AdminOrdersManager({email}:{email:string}){
   async function updateDelivery(orderId:string,itemId:string,delivery_status:string){
     setSaving(itemId);setError("");
     const supabase=createClient();
-    if(delivery_status==="ACCESS_CODE_SENT"&&!accessCodes[itemId]){setToastKind("error");setError("Buat kode akses terlebih dahulu sebelum menandai sudah dikirim.");setSaving(null);return;}\n    const {error:updateError}=await supabase.from("order_items").update({delivery_status,updated_at:new Date().toISOString()}).eq("id",itemId);
+    if(delivery_status==="ACCESS_CODE_SENT"&&!accessCodes[itemId]){setToastKind("error");setError("Buat kode akses terlebih dahulu sebelum menandai sudah dikirim.");setSaving(null);return;}
+    const {error:updateError}=await supabase.from("order_items").update({delivery_status,updated_at:new Date().toISOString()}).eq("id",itemId);
     if(updateError){setToastKind("error");setError("Gagal memperbarui status produk: "+updateError.message);}
     else{setOrders(items=>items.map(order=>order.id!==orderId?order:{...order,order_items:order.order_items.map(item=>item.id===itemId?{...item,delivery_status}:item)}));setToastKind("success");setError("Status pemenuhan produk berhasil diperbarui.");void load();}
     setSaving(null);
