@@ -51,7 +51,7 @@ export function AdminOrdersManager({email}:{email:string}){
     const result=data as {code:string;email:string;product_name:string};
     setAccessCodes(current=>({...current,[item.id]:{code:result.code,email:result.email}}));
     const text=["Halo "+order.customer_name+"!","Kode akses NAGALA untuk produk *"+result.product_name+"* sudah tersedia.","","Kode redeem: *"+result.code+"*","Email akun: "+result.email,"","Silakan login dengan email tersebut, lalu buka "+window.location.origin+"/redeem untuk mengaktifkan akses. Masa aktif 1 tahun dihitung sejak kode berhasil diredeem.","Simpan kode ini dan jangan bagikan kepada orang lain."].join("\n");
-    setWhatsappLinks(current=>({...current,[item.id]:"https://wa.me/"+order.customer_phone.replace(/\\D/g,"")+"?text="+encodeURIComponent(text)}));
+    setWhatsappLinks(current=>({...current,[item.id]:"https://wa.me/"+order.customer_phone.replace(/\D/g,"")+"?text="+encodeURIComponent(text)}));
     setToastKind("success");setError("Kode berhasil dibuat. Klik tautan WhatsApp untuk mengirimkannya, lalu ubah status produk menjadi Kode akses dikirim.");
     setSaving(null);
   }
