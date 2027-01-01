@@ -34,8 +34,8 @@ export function AdminOrdersManager({email}:{email:string}){
     setSaving(id);setError("");
     const supabase=createClient();
     const {error:updateError}=await supabase.from("orders").update({status}).eq("id",id);
-    if(updateError)setError("Status pembayaran belum berhasil diperbarui.");
-    else setOrders(items=>items.map(item=>item.id===id?{...item,status}:item));
+    if(updateError){setToastKind("error");setError("Gagal memperbarui status pembayaran: "+updateError.message);}
+    else{setOrders(items=>items.map(item=>item.id===id?{...item,status}:item));setToastKind("success");setError("Status pembayaran berhasil diperbarui.");}
     setSaving(null);
   }
   function downloadInvoice(order:Order){
@@ -75,8 +75,8 @@ export function AdminOrdersManager({email}:{email:string}){
     setSaving(itemId);setError("");
     const supabase=createClient();
     const {error:updateError}=await supabase.from("order_items").update({delivery_status,updated_at:new Date().toISOString()}).eq("id",itemId);
-    if(updateError)setError("Status pengiriman produk belum berhasil diperbarui.");
-    else setOrders(items=>items.map(order=>order.id!==orderId?order:{...order,order_items:order.order_items.map(item=>item.id===itemId?{...item,delivery_status}:item)}));
+    if(updateError){setToastKind("error");setError("Gagal memperbarui status produk: "+updateError.message);}
+    else{setOrders(items=>items.map(order=>order.id!==orderId?order:{...order,order_items:order.order_items.map(item=>item.id===itemId?{...item,delivery_status}:item)}));setToastKind("success");setError("Status pemenuhan produk berhasil diperbarui.");}
     setSaving(null);
   }
   return <main className="site-shell admin-shell">
