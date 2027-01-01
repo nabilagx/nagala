@@ -86,7 +86,7 @@ export function CartCheckoutForm({ userId, email, defaultName, whatsappNumber, i
       "",
       ...(activePayment?["Metode pembayaran: "+activePayment.name,"Nomor tujuan: "+activePayment.account_number,"Atas nama: "+activePayment.account_name]:[]),
       "Mohon konfirmasi jika pembayaran sudah diterima. Saya akan mengirimkan bukti pembayaran melalui chat ini (screenshot/foto/file diperbolehkan)."
-    ].join("\\n");
+    ].join("\n");
     localStorage.removeItem(CART_KEY);
     window.location.assign("https://wa.me/"+whatsappNumber.replace(/\D/g,"")+"?text="+encodeURIComponent(message));
   }
