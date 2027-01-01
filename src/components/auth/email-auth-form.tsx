@@ -22,7 +22,9 @@ export function EmailAuthForm({ mode, next = "/dashboard" }: { mode: Mode; next?
     setError("");
     setMessage("");
     const supabase = createClient();
-    const callbackUrl = new URL("/auth/callback", window.location.origin);\n    callbackUrl.searchParams.set("next", next);\n    const emailRedirectTo = callbackUrl.toString();
+    const callbackUrl = new URL("/auth/callback", window.location.origin);
+    callbackUrl.searchParams.set("next", next);
+    const emailRedirectTo = callbackUrl.toString();
 
     if (mode === "register") {
       const { data, error: authError } = await supabase.auth.signUp({
