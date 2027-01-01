@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import styles from "./orders-manager.module.css";
 import { AdminToast } from "./admin-toast";
 
-type Item = { id:string; product_name:string; category:string; quantity:number; unit_price:number; delivery_status:string };
+type Item = { id:string; product_name:string; category:string; delivery_type:string; quantity:number; unit_price:number; delivery_status:string };
 type Order = { id:string; order_code:string; user_id:string; product_name:string; customer_name:string; customer_phone:string; amount:number; subtotal_amount?:number; discount_amount?:number; voucher_code?:string|null; status:string; created_at:string; order_items:Item[] };
 const statuses=["WAITING_PAYMENT","PAYMENT_REVIEW","PAID","PROCESSING","COMPLETED","CANCELLED"];
 const labels:Record<string,string>={PENDING_CONFIRMATION:"Konfirmasi",WAITING_PAYMENT:"Menunggu pembayaran",PAYMENT_REVIEW:"Review pembayaran",PAID:"Lunas",PROCESSING:"Diproses",COMPLETED:"Selesai",CANCELLED:"Dibatalkan"};
@@ -26,7 +26,7 @@ export function AdminOrdersManager({email}:{email:string}){
     setLoading(true);setError("");
     const supabase=createClient();
     const [{data,error:loadError},{data:codeRows}]=await Promise.all([
-      supabase.from("orders").select("id,order_code,user_id,product_name,customer_name,customer_phone,amount,subtotal_amount,discount_amount,voucher_code,status,created_at,order_items(id,product_name,category,quantity,unit_price,delivery_status)").order("created_at",{ascending:false}),
+      supabase.from("orders").select("id,order_code,user_id,product_name,customer_name,customer_phone,amount,subtotal_amount,discount_amount,voucher_code,status,created_at,order_items(id,product_name,category,delivery_type,quantity,unit_price,delivery_status)").order("created_at",{ascending:false}),
       supabase.from("access_codes").select("order_item_id,code,email")
     ]);
     if(loadError){setToastKind("error");setError("Gagal memuat pesanan: "+loadError.message);}
@@ -113,7 +113,7 @@ export function AdminOrdersManager({email}:{email:string}){
           <div className={styles.itemsHeading}><PackageCheck size={15}/> {order.order_items?.length??0} produk dalam pesanan</div>
           {(order.order_items??[]).map(item=><div className={styles.item} key={item.id}>
             <div className={styles.itemInfo}><strong>{item.product_name}</strong><small>{item.category} · {item.quantity} × {money(item.unit_price)}</small></div>
-            <div className={styles.itemControls}>{item.category==="PDF Latihan"?<select value={item.delivery_status} disabled={saving===item.id} onChange={event=>void updateDelivery(order.id,item.id,event.target.value)} aria-label={"Status pengiriman "+item.product_name}>{["PENDING","PDF_SENT","COMPLETED"].map(status=><option key={status} value={status}>{deliveryLabels[status]}</option>)}</select>:<><button type="button" className={styles.issueButton} disabled={saving===item.id} onClick={()=>void issueAccessCode(order,item)}>{saving===item.id?"Menyiapkan...":accessCodes[item.id]?"Kirim ulang kode via WA":"Buat kode & kirim WA"}</button>{accessCodes[item.id]&&<span className={styles.codePreview}>Kode: <b>{accessCodes[item.id].code}</b></span>}<select value={item.delivery_status} disabled={saving===item.id} onChange={event=>void updateDelivery(order.id,item.id,event.target.value)} aria-label={"Status pengiriman "+item.product_name}>{["PENDING","ACCESS_CODE_SENT","REDEEMED","COMPLETED"].map(status=><option key={status} value={status}>{deliveryLabels[status]}</option>)}</select></>}</div>
+            <div className={styles.itemControls}>{item.delivery_type==="PDF"?<select value={item.delivery_status} disabled={saving===item.id} onChange={event=>void updateDelivery(order.id,item.id,event.target.value)} aria-label={"Status pengiriman "+item.product_name}>{["PENDING","PDF_SENT","COMPLETED"].map(status=><option key={status} value={status}>{deliveryLabels[status]}</option>)}</select>:<><button type="button" className={styles.issueButton} disabled={saving===item.id} onClick={()=>void issueAccessCode(order,item)}>{saving===item.id?"Menyiapkan...":accessCodes[item.id]?"Kirim ulang kode via WA":"Buat kode & kirim WA"}</button>{accessCodes[item.id]&&<span className={styles.codePreview}>Kode: <b>{accessCodes[item.id].code}</b></span>}<select value={item.delivery_status} disabled={saving===item.id} onChange={event=>void updateDelivery(order.id,item.id,event.target.value)} aria-label={"Status pengiriman "+item.product_name}>{["PENDING","ACCESS_CODE_SENT","REDEEMED","COMPLETED"].map(status=><option key={status} value={status}>{deliveryLabels[status]}</option>)}</select></>}</div>
           </div>)}
           <div className={styles.paymentRow}><span>Status pembayaran</span><select value={order.status} disabled={saving===order.id||order.status==="PAID"} onChange={event=>void updateStatus(order.id,event.target.value)} aria-label="Status pembayaran">{order.status==="PAID"&&<option value="PAID">Lunas (otomatis)</option>}{statuses.filter(status=>status!=="PAID").map(status=><option key={status} value={status}>{labels[status]}</option>)}</select></div>
         </article>)}
