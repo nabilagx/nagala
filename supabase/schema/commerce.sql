@@ -1,5 +1,59 @@
--- NAGALA Early Access commerce schema
--- Orders are created by authenticated customers and reviewed manually by admins.
+-- NAGALA Early Access commerce schema.
+-- Public catalog reads active products; authenticated admins manage products via private admin allowlist.
+-- Customers create their own orders; payment proof is shared manually with the admin over WhatsApp.
+
+create table if not exists public.catalog_products (
+  id text primary key,
+  name text not null,
+  category text not null check (category in ('Tryout Online','PDF Latihan','Paket Bundel')),
+  description text not null,
+  price integer not null check (price >= 0),
+  badge text not null default '',
+  access text not null,
+  featured boolean not null default false,
+  active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.catalog_products enable row level security;
+revoke all on public.catalog_products from anon, authenticated;
+grant select on public.catalog_products to anon, authenticated;
+create policy "Public can read active catalog products"
+  on public.catalog_products for select to anon, authenticated using (active = true);
+
+create table if not exists private.admin_emails (
+  email text primary key check (email = lower(email))
+);
+revoke all on private.admin_emails from public, anon, authenticated;
+
+create or replace function private.is_admin()
+returns boolean language sql stable security definer set search_path = ''
+as $$
+  select exists (
+    select 1 from private.admin_emails a
+    where a.email = lower(coalesce((select auth.jwt() ->> 'email'), ''))
+  );
+$$;
+revoke all on function private.is_admin() from public, anon;
+grant usage on schema private to authenticated;
+grant execute on function private.is_admin() to authenticated;
+
+create policy "Admins manage catalog products"
+  on public.catalog_products for all to authenticated
+  using ((select private.is_admin()))
+  with check ((select private.is_admin()));
+grant insert, update, delete on public.catalog_products to authenticated;
+
+insert into public.catalog_products (id,name,category,description,price,badge,access,featured,active)
+values
+('NG-TRY-001','Tryout UTBK 2027 — Paket Perdana','Tryout Online','Simulasi latihan UTBK dengan subtes terstruktur, timer, dan pembahasan yang disiapkan bertahap.',7000,'Bestseller','Akses online 1 tahun setelah redeem',true,true),
+('NG-PDF-001','Bank Soal Penalaran Umum','PDF Latihan','Kumpulan latihan penalaran umum untuk membangun ketelitian dan strategi mengerjakan soal.',9000,'PDF digital','Dikirim admin melalui WhatsApp',false,true),
+('NG-PDF-002','Latihan Literasi Bahasa','PDF Latihan','Latihan memahami bacaan, menemukan gagasan utama, dan menarik kesimpulan dari teks.',9000,'PDF digital','Dikirim admin melalui WhatsApp',false,true),
+('NG-BND-001','Paket Persiapan UTBK','Paket Bundel','Paket gabungan akses tryout online dan materi PDF pilihan untuk persiapan lebih terarah.',19000,'Pilihan Terbaik','Detail akses dikonfirmasi admin',true,true)
+on conflict (id) do update set
+  name=excluded.name, category=excluded.category, description=excluded.description,
+  price=excluded.price, access=excluded.access, active=excluded.active;
+
 create table if not exists public.orders (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -13,17 +67,14 @@ create table if not exists public.orders (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-
 alter table public.orders enable row level security;
 revoke all on public.orders from anon, authenticated;
-grant select, insert on public.orders to authenticated;
+grant select, insert, update on public.orders to authenticated;
 
-drop policy if exists "Customers can read own orders" on public.orders;
 create policy "Customers can read own orders"
   on public.orders for select to authenticated
   using ((select auth.uid()) = user_id);
 
-drop policy if exists "Customers can create own pending orders" on public.orders;
 create policy "Customers can create own pending orders"
   on public.orders for insert to authenticated
   with check (
@@ -31,7 +82,21 @@ create policy "Customers can create own pending orders"
     and status = 'WAITING_PAYMENT'
     and length(trim(customer_name)) between 2 and 120
     and length(regexp_replace(customer_phone, '[^0-9]', '', 'g')) between 9 and 15
+    and exists (
+      select 1 from public.catalog_products p
+      where p.id = product_id and p.active = true
+        and p.price = amount and p.name = product_name
+    )
   );
+
+create policy "Admins can read all orders"
+  on public.orders for select to authenticated
+  using ((select private.is_admin()));
+
+create policy "Admins can update orders"
+  on public.orders for update to authenticated
+  using ((select private.is_admin()))
+  with check ((select private.is_admin()));
 
 create index if not exists orders_user_created_at_idx
   on public.orders(user_id, created_at desc);
