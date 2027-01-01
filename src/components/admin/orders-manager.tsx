@@ -55,6 +55,28 @@ export function AdminOrdersManager({email}:{email:string}){
     setToastKind("success");setError("Kode berhasil dibuat. Klik tautan WhatsApp untuk mengirimkannya, lalu ubah status produk menjadi Kode akses dikirim.");
     setSaving(null);
   }
+  function downloadAccessCard(order:Order,item:Item){
+    const access=accessCodes[item.id];if(!access)return;
+    const canvas=document.createElement("canvas");canvas.width=1600;canvas.height=1000;
+    const ctx=canvas.getContext("2d");if(!ctx)return;
+    const bg=ctx.createLinearGradient(0,0,1600,1000);bg.addColorStop(0,"#fffaf0");bg.addColorStop(1,"#f1e5cf");ctx.fillStyle=bg;ctx.fillRect(0,0,1600,1000);
+    ctx.fillStyle="#93372a";ctx.beginPath();ctx.roundRect(45,45,1510,910,42);ctx.fill();
+    ctx.fillStyle="#f7f1e3";ctx.beginPath();ctx.roundRect(65,65,1470,870,30);ctx.fill();
+    ctx.fillStyle="#93372a";ctx.beginPath();ctx.roundRect(65,65,1470,310,[30,30,0,0]);ctx.fill();
+    ctx.fillStyle="#d8b66a";ctx.beginPath();ctx.arc(1370,200,135,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#fff";ctx.font="800 46px Arial";ctx.fillText("NAGALA EDUCATION",120,155);
+    ctx.font="600 22px Arial";ctx.fillText("DIGITAL LEARNING PASS",120,205);
+    ctx.font="700 25px Arial";ctx.fillText("KARTU AKSES RESMI",120,290);
+    ctx.fillStyle="#292522";ctx.font="700 22px Arial";ctx.fillText("NAMA SISWA",120,445);
+    ctx.font="700 36px Arial";ctx.fillText(order.customer_name,120,500,1250);
+    ctx.font="700 22px Arial";ctx.fillText("PRODUK",120,575);
+    ctx.font="700 32px Arial";ctx.fillText(item.product_name,120,625,1250);
+    ctx.fillStyle="#887a69";ctx.font="700 20px Arial";ctx.fillText("KODE REDEEM",120,710);
+    ctx.fillStyle="#93372a";ctx.font="900 58px Arial";ctx.fillText(access.code,120,785);
+    ctx.fillStyle="#292522";ctx.font="600 21px Arial";ctx.fillText("Email pemilik: "+access.email,120,855,1250);
+    ctx.fillStyle="#766d63";ctx.font="500 18px Arial";ctx.fillText("Masa aktif 1 tahun dimulai sejak kode berhasil diredeem.",120,900);
+    const link=document.createElement("a");link.download="Kartu-Akses-"+access.code+".png";link.href=canvas.toDataURL("image/png");link.click();
+  }
   function downloadInvoice(order:Order){
     const canvas=document.createElement("canvas");
     canvas.width=1200;
@@ -114,7 +136,7 @@ export function AdminOrdersManager({email}:{email:string}){
           <div className={styles.itemsHeading}><PackageCheck size={15}/> {order.order_items?.length??0} produk dalam pesanan</div>
           {(order.order_items??[]).map(item=><div className={styles.item} key={item.id}>
             <div className={styles.itemInfo}><strong>{item.product_name}</strong><small>{item.category} · {item.quantity} × {money(item.unit_price)}</small></div>
-            <div className={styles.itemControls}>{item.delivery_type==="PDF"?<select value={item.delivery_status} disabled={saving===item.id} onChange={event=>void updateDelivery(order.id,item.id,event.target.value)} aria-label={"Status pengiriman "+item.product_name}>{["PENDING","PDF_SENT","COMPLETED"].map(status=><option key={status} value={status}>{deliveryLabels[status]}</option>)}</select>:<><button type="button" className={styles.issueButton} disabled={saving===item.id} onClick={()=>void issueAccessCode(order,item)}>{saving===item.id?"Menyiapkan...":accessCodes[item.id]?"Kirim ulang kode via WA":"Buat kode & kirim WA"}</button>{accessCodes[item.id]&&<span className={styles.codePreview}>Kode: <b>{accessCodes[item.id].code}</b></span>}{whatsappLinks[item.id]&&<a className={styles.waLink} href={whatsappLinks[item.id]} target="_blank" rel="noreferrer"><MessageCircle size={14}/> Buka WhatsApp untuk kirim</a>}<select value={item.delivery_status} disabled={saving===item.id} onChange={event=>void updateDelivery(order.id,item.id,event.target.value)} aria-label={"Status pengiriman "+item.product_name}>{["PENDING","ACCESS_CODE_SENT","ACCESS_ACTIVE","REDEEMED","COMPLETED"].map(status=><option key={status} value={status}>{deliveryLabels[status]}</option>)}</select></>}</div>
+            <div className={styles.itemControls}>{item.delivery_type==="PDF"?<select value={item.delivery_status} disabled={saving===item.id} onChange={event=>void updateDelivery(order.id,item.id,event.target.value)} aria-label={"Status pengiriman "+item.product_name}>{["PENDING","PDF_SENT","COMPLETED"].map(status=><option key={status} value={status}>{deliveryLabels[status]}</option>)}</select>:<><button type="button" className={styles.issueButton} disabled={saving===item.id} onClick={()=>void issueAccessCode(order,item)}>{saving===item.id?"Menyiapkan...":accessCodes[item.id]?"Kirim ulang kode via WA":"Buat kode & kirim WA"}</button>{accessCodes[item.id]&&<span className={styles.codePreview}>Kode: <b>{accessCodes[item.id].code}</b></span>}{item.delivery_status==="ACCESS_CODE_SENT"&&accessCodes[item.id]&&<button type="button" className={styles.cardDownload} onClick={()=>downloadAccessCard(order,item)}>Unduh kartu akses PNG</button>}{whatsappLinks[item.id]&&<a className={styles.waLink} href={whatsappLinks[item.id]} target="_blank" rel="noreferrer"><MessageCircle size={14}/> Buka WhatsApp untuk kirim</a>}<select value={item.delivery_status} disabled={saving===item.id} onChange={event=>void updateDelivery(order.id,item.id,event.target.value)} aria-label={"Status pengiriman "+item.product_name}>{["PENDING","ACCESS_CODE_SENT","ACCESS_ACTIVE","REDEEMED","COMPLETED"].map(status=><option key={status} value={status}>{deliveryLabels[status]}</option>)}</select></>}</div>
           </div>)}
           <div className={styles.paymentRow}><span>Status pembayaran</span><select value={order.status} disabled={saving===order.id||order.status==="PAID"} onChange={event=>void updateStatus(order.id,event.target.value)} aria-label="Status pembayaran">{order.status==="PAID"&&<option value="PAID">Lunas (otomatis)</option>}{statuses.filter(status=>status!=="PAID").map(status=><option key={status} value={status}>{labels[status]}</option>)}</select></div>
         </article>)}
